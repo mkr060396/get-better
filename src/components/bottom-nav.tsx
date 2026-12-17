@@ -77,9 +77,21 @@ const TABS: Tab[] = [
   },
 ]
 
+/**
+ * Reads the current URL and highlights the matching tab.
+ *
+ * With Cache Components, the URL of a dynamic route (/day/[date]) is only
+ * known at request time, so this must render inside <Suspense> (see the
+ * (app) layout). The fallback is <NavBar pathname={null} />: the same bar,
+ * just without a highlight for a split second.
+ */
 export function BottomNav() {
   const pathname = usePathname()
+  return <NavBar pathname={pathname} />
+}
 
+/** The tab bar itself. `pathname` null = no tab highlighted (loading). */
+export function NavBar({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label="Main"
@@ -90,10 +102,14 @@ export function BottomNav() {
     >
       <ul className="mx-auto grid max-w-lg grid-cols-4">
         {TABS.map((tab) => {
-          // '/' must match exactly; other tabs also match their sub-pages
-          // (e.g. /meds/123 keeps "Meds" highlighted).
+          // '/' must match exactly (every path starts with '/'), plus past
+          // days (/day/...), which are the same check-in screen. Other tabs
+          // also match their sub-pages (e.g. /meds/123 keeps "Meds" highlighted).
           const isActive =
-            tab.href === '/' ? pathname === '/' : pathname.startsWith(tab.href)
+            pathname !== null &&
+            (tab.href === '/'
+              ? pathname === '/' || pathname.startsWith('/day/')
+              : pathname.startsWith(tab.href))
 
           return (
             <li key={tab.href}>

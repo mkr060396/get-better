@@ -1,0 +1,88 @@
+// -----------------------------------------------------------------------------
+// Date helpers: "which day is it?" for a health log
+// -----------------------------------------------------------------------------
+// Two rules make this trickier than `new Date()`:
+//
+// 1. The day is the user's LOCAL day (Europe/Copenhagen), not the server's.
+//    Vercel servers run in UTC, so at 00:30 in Copenhagen it's still 23:30
+//    "yesterday" on the server. We always convert with an explicit time zone.
+//
+// 2. The 04:00 rule: a check-in at 01:30 at night belongs to the evening
+//    before. So before 04:00 local time, "today" is yesterday's date.
+//
+// Dates are passed around as plain 'YYYY-MM-DD' strings, the same format as
+// Postgres `date` columns. That avoids time-zone surprises entirely: a string
+// like '2026-12-17' means the same day everywhere.
+// -----------------------------------------------------------------------------
+
+/** Check-ins before this local hour count as the previous day. */
+export const DAY_START_HOUR = 4
+
+export const DEFAULT_TIMEZONE = 'Europe/Copenhagen'
+
+/** 'YYYY-MM-DD' */
+export type DateString = string
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+
+/** True for a real calendar date in 'YYYY-MM-DD' form (rejects '2026-02-31'). */
+export function isDateString(value: string): value is DateString {
+  if (!DATE_RE.test(value)) return false
+  const d = new Date(`${value}T00:00:00Z`)
+  // If JS had to "roll over" an invalid date (Feb 31 -> Mar 3), it won't match.
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value
+}
+
+/**
+ * The "logical" date right now for a user in `timeZone`, applying the 04:00 rule.
+ * Example (Copenhagen): 17 Dec 23:10 -> '2026-12-17', 18 Dec 01:30 -> '2026-12-17'.
+ */
+export function getLogicalToday(timeZone: string = DEFAULT_TIMEZONE, now: Date = new Date()): DateString {
+  // Intl.DateTimeFormat can tell us the date/hour in ANY time zone, with
+  // daylight saving time handled for us. formatToParts splits it into pieces.
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    hourCycle: 'h23', // 0–23, never "24"
+  }).formatToParts(now)
+
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  const localDate = `${get('year')}-${get('month')}-${get('day')}`
+  const localHour = Number(get('hour'))
+
+  return localHour < DAY_START_HOUR ? addDays(localDate, -1) : localDate
+}
+
+/** Add (or subtract) whole days to a 'YYYY-MM-DD' string. */
+export function addDays(date: DateString, days: number): DateString {
+  // Do the maths in UTC so DST changes can never shift the result by an hour.
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+/** Friendly label, e.g. 'Wednesday 17 December'. */
+export function formatDayLabel(date: DateString): string {
+  // timeZone: 'UTC' because the string IS the day; we don't want conversion.
+  return new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`))
+}
+
+/** URL for a day: today is always "/", past days are "/day/YYYY-MM-DD". */
+export function dayHref(date: DateString, today: DateString): string {
+  return date === today ? '/' : `/day/${date}`
+}
+
+/** 'Today', 'Yesterday' or the formatted date, relative to `today`. */
+export function relativeDayLabel(date: DateString, today: DateString): string {
+  if (date === today) return 'Today'
+  if (date === addDays(today, -1)) return 'Yesterday'
+  return formatDayLabel(date)
+}

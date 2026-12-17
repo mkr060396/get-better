@@ -1,0 +1,72 @@
+// -----------------------------------------------------------------------------
+// DayView (Server Component): loads one day's data and renders the check-in
+// -----------------------------------------------------------------------------
+// Used by both "/" (today) and "/day/[date]" (backfill), so both screens are
+// literally the same UI, just like the brief asks.
+//
+// Runs on the server: it reads the login cookie (via requireUser), so the
+// pages render it inside <Suspense>. Only the loaded data is sent to the
+// browser, as props for the client components.
+// -----------------------------------------------------------------------------
+import { notFound, redirect } from 'next/navigation'
+import { requireUser } from '@/lib/auth'
+import { getUserToday } from '@/lib/settings'
+import { formatDayLabel, isDateString, relativeDayLabel } from '@/lib/dates'
+import { CheckInForm, EMPTY_DAY, type DayValues } from './check-in-form'
+import { DayNav } from './day-nav'
+import { ExerciseSection } from './exercise-section'
+
+/** `date` omitted = today. */
+export async function DayView({ date: requestedDate }: { date?: string }) {
+  const { supabase } = await requireUser()
+  const today = await getUserToday(supabase)
+
+  if (requestedDate !== undefined) {
+    if (!isDateString(requestedDate)) notFound() // e.g. /day/banana -> 404
+    // Future dates aren't fillable, and "/day/<today>" should just be "/".
+    if (requestedDate >= today) redirect('/')
+  }
+  const date = requestedDate ?? today
+  const isToday = date === today
+
+  // Run both queries at the same time instead of one after the other.
+  const [entryResult, exerciseResult] = await Promise.all([
+    supabase
+      .from('day_entries')
+      .select(
+        'mood, energy, sleep_hours, sleep_quality, food_groups, caffeine_count, alcohol_units, water_glasses, energizer_note, drainer_note, note',
+      )
+      .eq('date', date)
+      .maybeSingle(), // 0 or 1 row; no row = nothing logged yet (not an error)
+    supabase
+      .from('exercises')
+      .select('id, type, minutes, effort')
+      .eq('date', date)
+      .order('created_at'),
+  ])
+
+  // Postgres `numeric` can come back as a string in some setups: normalise.
+  const entry = entryResult.data
+  const initial: DayValues = entry
+    ? { ...entry, sleep_hours: entry.sleep_hours === null ? null : Number(entry.sleep_hours) }
+    : EMPTY_DAY
+
+  return (
+    <>
+      <header className="mb-4">
+        <h1 className="text-2xl font-semibold">{relativeDayLabel(date, today)}</h1>
+        <p className="mt-1 text-muted">
+          {isToday ? `${formatDayLabel(date)} · Hey 👋 how was today?` : formatDayLabel(date)}
+        </p>
+      </header>
+
+      <DayNav date={date} today={today} />
+
+      {/* key={date}: a different day = a fresh form with fresh state.
+          Without it, React would reuse the old state when you switch days. */}
+      <CheckInForm key={date} date={date} isToday={isToday} initial={initial}>
+        <ExerciseSection key={date} date={date} initial={exerciseResult.data ?? []} />
+      </CheckInForm>
+    </>
+  )
+}

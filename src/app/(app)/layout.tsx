@@ -10,7 +10,8 @@
 // awaiting the session here would block every page behind it. Instead each
 // page reads it inside its own <Suspense>, and this shell renders instantly.
 // -----------------------------------------------------------------------------
-import { BottomNav } from '@/components/bottom-nav'
+import { Suspense } from 'react'
+import { BottomNav, NavBar } from '@/components/bottom-nav'
 
 export default function AppLayout({ children }: LayoutProps<'/'>) {
   return (
@@ -19,7 +20,11 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
       <main className="mx-auto w-full max-w-lg px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-28">
         {children}
       </main>
-      <BottomNav />
+      {/* The bar reads the URL (request-time on dynamic routes), so it gets a
+          boundary too. Fallback = identical bar, nothing highlighted yet. */}
+      <Suspense fallback={<NavBar pathname={null} />}>
+        <BottomNav />
+      </Suspense>
     </>
   )
 }
