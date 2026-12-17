@@ -97,4 +97,12 @@ body {
   .card {
     @apply rounded-2xl border border-border bg-surface p-5;
   }
+
+  /* Toggle chip. The "on" look is driven by aria-pressed="true", so the
+     visual state and the screen-reader state can't drift apart. */
+  .chip {
+    @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm text-muted transition-colors;
+    @apply focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none;
+    @apply aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-fg;
+  }
 }

@@ -76,8 +76,10 @@ export type Database = {
         Row: {
           created_at: string
           date: string
+          dose: string | null
           id: string
           medication_id: string
+          slot: string
           taken: boolean
           updated_at: string
           user_id: string
@@ -86,8 +88,10 @@ export type Database = {
         Insert: {
           created_at?: string
           date: string
+          dose?: string | null
           id?: string
           medication_id: string
+          slot: string
           taken?: boolean
           updated_at?: string
           user_id?: string
@@ -95,8 +99,10 @@ export type Database = {
         Update: {
           created_at?: string
           date?: string
+          dose?: string | null
           id?: string
           medication_id?: string
+          slot?: string
           taken?: boolean
           updated_at?: string
           user_id?: string
@@ -149,13 +155,13 @@ export type Database = {
         Row: {
           active: boolean
           created_at: string
-          dose: string | null
+          dose_by_slot: NonNullable<Json>
           end_date: string | null
           id: string
           kind: string
           name: string
           start_date: string | null
-          time_of_day: string | null
+          times_of_day: string[]
           updated_at: string
           user_id: string
         }
@@ -163,26 +169,26 @@ export type Database = {
         Insert: {
           active?: boolean
           created_at?: string
-          dose?: string | null
+          dose_by_slot?: NonNullable<Json>
           end_date?: string | null
           id?: string
           kind?: string
           name: string
           start_date?: string | null
-          time_of_day?: string | null
+          times_of_day?: string[]
           updated_at?: string
           user_id?: string
         }
         Update: {
           active?: boolean
           created_at?: string
-          dose?: string | null
+          dose_by_slot?: NonNullable<Json>
           end_date?: string | null
           id?: string
           kind?: string
           name?: string
           start_date?: string | null
-          time_of_day?: string | null
+          times_of_day?: string[]
           updated_at?: string
           user_id?: string
         }

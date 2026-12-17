@@ -12,6 +12,9 @@ import { notFound, redirect } from 'next/navigation'
 import { requireUser } from '@/lib/auth'
 import { getUserToday } from '@/lib/settings'
 import { formatDayLabel, isDateString, relativeDayLabel } from '@/lib/dates'
+import { getMedications } from '@/lib/meds-data'
+import { isScheduledOn } from '@/lib/meds'
+import { MedsTodayCard } from '@/components/meds/meds-today-card'
 import { CheckInForm, EMPTY_DAY, type DayValues } from './check-in-form'
 import { DayNav } from './day-nav'
 import { ExerciseSection } from './exercise-section'
@@ -29,8 +32,8 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
   const date = requestedDate ?? today
   const isToday = date === today
 
-  // Run both queries at the same time instead of one after the other.
-  const [entryResult, exerciseResult] = await Promise.all([
+  // Run all queries at the same time instead of one after the other.
+  const [entryResult, exerciseResult, allMeds, doseResult] = await Promise.all([
     supabase
       .from('day_entries')
       .select(
@@ -43,7 +46,21 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
       .select('id, type, minutes, effort')
       .eq('date', date)
       .order('created_at'),
+    getMedications(supabase),
+    supabase.from('dose_logs').select('medication_id, slot, taken, dose').eq('date', date),
   ])
+
+  // Meds to show for this day: scheduled on that date, PLUS any med that has
+  // a log that day (so a past day still shows a med you've since stopped).
+  const doseLogs = doseResult.data ?? []
+  const loggedMedIds = new Set(doseLogs.map((d) => d.medication_id))
+  const dayMeds = allMeds.filter((m) => isScheduledOn(m, date) || loggedMedIds.has(m.id))
+  const initialTaken = Object.fromEntries(
+    doseLogs.map((d) => [`${d.medication_id}:${d.slot}`, d.taken]),
+  )
+  const loggedDoses = Object.fromEntries(
+    doseLogs.map((d) => [`${d.medication_id}:${d.slot}`, d.dose]),
+  )
 
   // Postgres `numeric` can come back as a string in some setups: normalise.
   const entry = entryResult.data
@@ -61,6 +78,18 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
       </header>
 
       <DayNav date={date} today={today} />
+
+      {/* Only shown once you've added meds; Today stays minimal otherwise. */}
+      {dayMeds.length > 0 && (
+        <MedsTodayCard
+          key={date}
+          date={date}
+          today={today}
+          meds={dayMeds}
+          initialTaken={initialTaken}
+          loggedDoses={loggedDoses}
+        />
+      )}
 
       {/* key={date}: a different day = a fresh form with fresh state.
           Without it, React would reuse the old state when you switch days. */}

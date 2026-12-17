@@ -18,3 +18,8 @@ export async function getTimezone(supabase: SupabaseClient<Database>): Promise<s
 export async function getUserToday(supabase: SupabaseClient<Database>): Promise<string> {
   return getLogicalToday(await getTimezone(supabase))
 }
+
+/** Backfill is allowed, future days aren't. 'YYYY-MM-DD' strings sort like dates. */
+export async function isNotFuture(supabase: SupabaseClient<Database>, date: string): Promise<boolean> {
+  return date <= (await getUserToday(supabase))
+}

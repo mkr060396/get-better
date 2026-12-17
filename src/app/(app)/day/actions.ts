@@ -12,7 +12,7 @@
 // -----------------------------------------------------------------------------
 import { z } from 'zod'
 import { requireUser } from '@/lib/auth'
-import { getUserToday } from '@/lib/settings'
+import { isNotFuture as isAllowedDate } from '@/lib/settings'
 import {
   DateSchema,
   DayEntryPatchSchema,
@@ -24,13 +24,6 @@ import type { Tables } from '@/lib/supabase/database.types'
 const SaveDaySchema = z.object({ date: DateSchema, patch: DayEntryPatchSchema })
 
 const FRIENDLY_ERROR = "Couldn't save that just now. It's kept on your phone; we'll try again."
-
-/** Backfill is allowed, but not days in the future. */
-async function isAllowedDate(supabase: Awaited<ReturnType<typeof requireUser>>['supabase'], date: string) {
-  const today = await getUserToday(supabase)
-  // 'YYYY-MM-DD' strings sort the same way as dates, so `<=` works.
-  return date <= today
-}
 
 /**
  * Autosave: insert-or-update ("upsert") the day's row with ONLY the changed fields.
