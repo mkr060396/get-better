@@ -1,0 +1,100 @@
+/* -----------------------------------------------------------------------------
+   Global styles + design tokens (Tailwind CSS v4)
+   -----------------------------------------------------------------------------
+   Tailwind v4 is configured in CSS, not in tailwind.config.js.
+
+   How the colours work:
+   1. Plain CSS variables (--bg, --fg, ...) hold the actual colours.
+   2. A media query swaps them for dark mode -> follows the phone's system setting.
+   3. `@theme inline` exposes them to Tailwind, so `bg-bg`, `text-muted`,
+      `bg-accent` etc. become real utility classes.
+   Change a colour here and the whole app follows.
+
+   Contrast: text colours were picked to meet WCAG AA (≥ 4.5:1) on their
+   backgrounds in both modes.
+   -------------------------------------------------------------------------- */
+@import "tailwindcss";
+
+:root {
+  --bg: #faf8f5;          /* warm off-white, softer than pure white */
+  --surface: #ffffff;     /* cards */
+  --fg: #1f2421;          /* main text */
+  --muted: #5d6862;       /* secondary text */
+  --border: #e4e0d8;
+  --accent: #3f7d5c;      /* calm sage green */
+  --accent-fg: #ffffff;   /* text on top of accent */
+  --accent-soft: #e3efe7; /* light accent background (selected chips, etc.) */
+  --warn: #8a4b12;        /* gentle, not alarm-red */
+  --warn-soft: #fbeee0;
+
+  color-scheme: light dark; /* native form controls + scrollbars follow the theme */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121513;
+    --surface: #1b201d;
+    --fg: #e9ece9;
+    --muted: #a3ada7;
+    --border: #2c332f;
+    --accent: #7cc49b;
+    --accent-fg: #0f1a14;
+    --accent-soft: #1f3328;
+    --warn: #f2b77a;
+    --warn-soft: #3a2a1a;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  /* Stops Android Chrome from flashing a blue box when you tap things */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* -----------------------------------------------------------------------------
+   Small reusable component classes
+   -----------------------------------------------------------------------------
+   With plain Tailwind (no component library) we'd repeat the same long class
+   strings on every input/button. `@apply` bundles them into one class name.
+   Rule of thumb: only do this for things used in MANY places.
+   -------------------------------------------------------------------------- */
+@layer components {
+  /* Text inputs. min-h-12 = 48px: a comfortable tap target on a phone.
+     text-base (16px) stops Android/iOS from zooming in when you focus it. */
+  .field {
+    @apply min-h-12 w-full rounded-xl border border-border bg-surface px-4 text-base text-fg;
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-accent;
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5;
+    @apply text-base font-semibold text-accent-fg transition-opacity;
+    @apply focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none;
+    @apply disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface px-5;
+    @apply text-base font-medium text-fg;
+    @apply focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none;
+  }
+
+  .card {
+    @apply rounded-2xl border border-border bg-surface p-5;
+  }
+}
