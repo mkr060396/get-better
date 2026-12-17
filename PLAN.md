@@ -70,7 +70,7 @@ Open questions to ask before building (UX choices):
 - **New migration = `npm run db:push` before testing.** A missing column shows as a vague "Couldn't save" in the UI; the real error is in the dev-server terminal.
 - **Never edit a migration that's already pushed.** Add a new file instead.
 - **Supabase CLI 3.x defaults to a local DB (needs Docker).** Our npm scripts add `--remote`. Add it yourself for other `npx supabase db …` commands.
-- **Tailwind scans comments**, so don't write class-like text such as `pb-[env(...)]` in comments; it generates broken CSS.
+- **Tailwind scans every text file in the project** (code comments AND Markdown like this file). Never write a made-up arbitrary-value class (a utility name followed by square brackets with placeholder dots inside) anywhere, or Tailwind generates broken CSS and the build fails. Describe it in words instead.
 - `.env*` files are blocked for Claude by your permission settings: you edit `.env.local` / `.env.example` yourself (template in README).
 
 ## Decisions made
