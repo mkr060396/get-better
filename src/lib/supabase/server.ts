@@ -14,6 +14,7 @@
 import 'server-only' // build error if this file is ever imported into client code
 
 import { createServerClient } from '@supabase/ssr'
+import { io } from 'next/cache'
 import { cookies } from 'next/headers'
 import type { Database } from './database.types'
 import { env } from '@/lib/env'
@@ -23,6 +24,14 @@ export async function createClient() {
   // request-specific, so with Cache Components the caller must sit inside
   // a <Suspense> boundary (or be a Server Action / Route Handler).
   const cookieStore = await cookies()
+
+  // "Wait for a real request before going on." Next.js can render parts of a
+  // page ahead of time (prefetching), and there it doesn't allow reading the
+  // clock: the answer would be out of date when the page is shown. Supabase
+  // reads it as soon as the client below is created, to check if the session
+  // has expired, so this line must come BEFORE that. It also covers code that
+  // runs later, like getUserToday(). In Server Actions it does nothing.
+  await io()
 
   return createServerClient<Database>(env.supabaseUrl, env.supabasePublishableKey, {
     cookies: {

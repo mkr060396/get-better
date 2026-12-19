@@ -79,10 +79,15 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
 
       <DayNav date={date} today={today} />
 
+      {/* Why the keys below contain the date: a different day = a fresh component
+          with fresh state. Without it, React would reuse the old state when you
+          switch days. The prefix ("meds-", "form-") matters too: these two are
+          siblings, and siblings must never share the same key. */}
+
       {/* Only shown once you've added meds; Today stays minimal otherwise. */}
       {dayMeds.length > 0 && (
         <MedsTodayCard
-          key={date}
+          key={`meds-${date}`}
           date={date}
           today={today}
           meds={dayMeds}
@@ -91,9 +96,7 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
         />
       )}
 
-      {/* key={date}: a different day = a fresh form with fresh state.
-          Without it, React would reuse the old state when you switch days. */}
-      <CheckInForm key={date} date={date} isToday={isToday} initial={initial}>
+      <CheckInForm key={`form-${date}`} date={date} isToday={isToday} initial={initial}>
         <ExerciseSection key={date} date={date} initial={exerciseResult.data ?? []} />
       </CheckInForm>
     </>
