@@ -11,9 +11,6 @@ This file tracks **where we are** between sessions. The full spec is in [`docs/B
 - ✅ **AI harness added**: your own workflow as slash commands (see below).
 - ⏭️ **Next: Milestone 4, the Dashboard.**
 
-### Do first, before any new work
-1. **Commit the harness**, if `git status` still shows it.
-
 The Next.js "Issues" badge is solved (19 Dec): no issues on any page when logged in.
 
 ### How to start the new session
@@ -70,7 +67,7 @@ Open questions to ask before building (UX choices):
 | Styles | `src/app/globals.css` (colour tokens, `.field` `.btn-primary` `.btn-secondary` `.card` `.chip`) |
 | Database | `supabase/migrations/` (3 migrations, all pushed) |
 | Tests | `*.test.ts` next to the code (so far `src/lib/dates.test.ts`) · `vitest.config.ts` |
-| AI harness | `.claude/`: `skills/`, `agents/`, `hooks/check-on-stop.mjs`, `settings.json` |
+| AI harness | `.claude/`: `skills/`, `agents/`, `hooks/check-on-stop.mjs`, `settings.json`, `harness.json` (branch + check commands; run `/add-harness` to update) |
 
 ## Gotchas (things that bit us)
 

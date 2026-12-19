@@ -7,28 +7,30 @@ disable-model-invocation: true
 
 # Implement
 
+Read `.claude/harness.json` first: it has this project's branch name, check commands and
+preview. The project's own rules are in `CLAUDE.md` (and `AGENTS.md`, if there is one).
+
 **Mode:** if "$ARGUMENTS" contains `learn`, use learn mode. Otherwise use normal mode.
 
 1. Find the newest folder in `docs/features/` and read `spec.md`. If there's no spec,
    stop and suggest `/spec`. If the spec recommends a different mode than the one I
    picked, mention it in one line and carry on with mine.
-2. Make sure we're on a feature branch, not `main`. If we're on `main`, suggest
-   `feat/<slug>` and ask before creating it.
+2. Make sure we're on a feature branch, not `defaultBranch`. If we're on
+   `defaultBranch`, suggest `feat/<slug>` and ask before creating it.
 3. Work through the plan's unticked steps in order (so this can resume after a break).
-   After each step, run `npm test` and `npx tsc --noEmit`, fix failures, and tick the
-   step in `spec.md`.
-4. If a step adds a migration, stop and ask me to run `npm run db:push` and
-   `npm run db:types` before testing code that needs it. Both use the real database.
+   After each step, run the `quickChecks`, fix failures, and tick the step in `spec.md`.
+4. If a step changes something outside this repo (a database migration, a cloud setting),
+   stop and tell me exactly what to run before testing code that needs it.
 
 ## Normal mode
-Write the code yourself. Follow CLAUDE.md and AGENTS.md: comment generously and explain the "why",
+Write the code yourself. Follow the project rules: comment generously and explain the "why",
 especially for anything new.
 
 ## Learn mode
 The goal is that I understand and could explain this code later, so I write the parts
 that matter.
 - For each step, decide whether it's a **key part** (the concept the feature is about,
-  e.g. the schema, an RLS policy, a Server Action, the AI call) or **plumbing**
+  e.g. the schema, an endpoint, the auth check, the AI call) or **plumbing**
   (wiring, boilerplate, imports, styling). Do plumbing yourself.
 - For a key part: explain the concept in a few sentences, point to the file and the
   spot, describe what the code needs to do (and any test that should pass), and leave a
