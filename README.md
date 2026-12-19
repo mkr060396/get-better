@@ -85,5 +85,6 @@ Open <http://localhost:3000>.
 | `npm run dev` | Dev server |
 | `npm run build` | Production build (also catches Cache Components errors) |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript checks |
+| `npm test` | Unit tests (Vitest) |
 | `npm run db:push` | Apply `supabase/migrations/*.sql` to the linked project |
 | `npm run db:types` | Regenerate `src/lib/supabase/database.types.ts` |

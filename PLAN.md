@@ -4,31 +4,38 @@ This file tracks **where we are** between sessions. The full spec is in [`docs/B
 
 ---
 
-## 👉 Start here (handover, last updated 17 Dec 2026)
+## 👉 Start here (handover, last updated 19 Dec 2026)
 
 ### Where we are
 - ✅ Milestones **1–3 done and tested** (foundation, check-in, meds incl. a dose per time of day).
+- ✅ **AI harness added**: your own workflow as slash commands (see below).
 - ⏭️ **Next: Milestone 4, the Dashboard.**
 
 ### Do first, before any new work
-1. **Commit Milestone 3** (it isn't committed yet; M1 and M2 are):
-   ```powershell
-   git add .
-   ```
-   ```powershell
-   git commit -m "Milestone 3: meds & supplements, multi-dose toggles, dose per time, side effects"
-   ```
-2. **Check the Next.js "Issues" badge** (bottom/top corner in dev, showed "7 Issues"). Paste them into the new session so they get looked at. They were never investigated.
+1. **Commit the harness**, if `git status` still shows it.
+
+The Next.js "Issues" badge is solved (19 Dec): no issues on any page when logged in.
 
 ### How to start the new session
-Paste something like this to Claude:
-> Continue the Get Better project in `C:\Users\mkr06\projects\get-better`. Read `PLAN.md` (start with the "Start here" section) and `docs/BRIEF.md`, then start Milestone 4 (Dashboard). Here are the Next.js dev issues: …
+Open the project folder in Claude Code and type:
+> /spec 4
+
+### The workflow (one milestone at a time)
+| Step | Command | What happens |
+|---|---|---|
+| 1 | `/spec 4` | Claude writes a short spec. You approve it once. |
+| 2 | `/implement` or `/implement learn` | Claude builds it, or you write the key parts with guidance. |
+| 3 | `/verify` | All checks + an independent review + a short manual test list. |
+| 4 | `/finish` | Updates this file, drafts commit + PR. You approve git. |
+
+Extra: `/research <topic>` before something new · `/retro` every ~3 milestones.
+Each milestone gets a folder in `docs/features/` with its spec and verify report.
 
 ### Daily commands (run in the project folder)
 | What | Command |
 |---|---|
 | Start the app | `npm run dev` → http://localhost:3000 |
-| Checks | `npm run typecheck` · `npm run lint` · `npm run build` |
+| Checks | `npm run typecheck` · `npm run lint` · `npm test` · `npm run build` |
 | Apply a new migration to Supabase | `npm run db:push` (do this BEFORE testing new code) |
 | Regenerate DB types | `npm run db:types` |
 | What's applied in Supabase? | `npx supabase migration list --remote` |
@@ -62,15 +69,19 @@ Open questions to ask before building (UX choices):
 | Validation (Zod) | `src/lib/validation/day.ts`, `meds.ts` |
 | Styles | `src/app/globals.css` (colour tokens, `.field` `.btn-primary` `.btn-secondary` `.card` `.chip`) |
 | Database | `supabase/migrations/` (3 migrations, all pushed) |
+| Tests | `*.test.ts` next to the code (so far `src/lib/dates.test.ts`) · `vitest.config.ts` |
+| AI harness | `.claude/`: `skills/`, `agents/`, `hooks/check-on-stop.mjs`, `settings.json` |
 
 ## Gotchas (things that bit us)
 
 - **Next.js 16 is newer than Claude's training.** Read `node_modules/next/dist/docs/` before using an API (see `AGENTS.md`). `middleware.ts` is now `proxy.ts`.
 - **Cache Components is on:** anything reading cookies, the session, `params` or `usePathname()` on a dynamic route must be inside `<Suspense>`, or the build fails.
+- **Reading the clock (`new Date()`, `Date.now()`) in a Server Component:** only after `await requireUser()`. It creates the Supabase client (`src/lib/supabase/server.ts`), which first calls `await io()` = wait for a real request. That line must stay BEFORE `createServerClient()`, because Supabase reads the clock right away. Otherwise Next.js reports an "unstable value" when it prefetches the page.
 - **New migration = `npm run db:push` before testing.** A missing column shows as a vague "Couldn't save" in the UI; the real error is in the dev-server terminal.
 - **Never edit a migration that's already pushed.** Add a new file instead.
 - **Supabase CLI 3.x defaults to a local DB (needs Docker).** Our npm scripts add `--remote`. Add it yourself for other `npx supabase db …` commands.
 - **Tailwind scans every text file in the project** (code comments AND Markdown like this file). Never write a made-up arbitrary-value class (a utility name followed by square brackets with placeholder dots inside) anywhere, or Tailwind generates broken CSS and the build fails. Describe it in words instead.
+- **The harness's last step is `/finish`, not `/ship`:** Claude Code reserves the name `/ship`, so a project skill with that name never loads.
 - `.env*` files are blocked for Claude by your permission settings: you edit `.env.local` / `.env.example` yourself (template in README).
 
 ## Decisions made
@@ -78,6 +89,7 @@ Open questions to ask before building (UX choices):
 | Decision | Choice | Why |
 |---|---|---|
 | UI components | **Plain Tailwind** (no shadcn) | Your call. Shared styles are small `@apply` classes in `globals.css`. |
+| Tests | **Vitest**, for pure logic in `src/lib/` | The harness needs tests; same tool as your workout planner. |
 | Charts | **Recharts** (install in M4) | Simple, well documented. |
 | Supabase | **Hosted, EU region** (no local Docker stack) | Docker isn't installed. Migrations are still SQL files in the repo. |
 | Next.js caching | **Cache Components ON** (template default) | Becomes the default in the next major. |
@@ -100,6 +112,8 @@ Open questions to ask before building (UX choices):
 
 ## Milestones
 
+Sizes: **S** = 1–2 evenings · **M** = 1–2 weeks of evenings · **L** = several weeks. (Claude's first guesses: change them freely.)
+
 - [x] **1. Foundation**: scaffold, Supabase schema + RLS, auth, tab layout, Settings support resources (Livslinien, 112) + not-medical-advice line. Sign-ups disabled.
 - [x] **2. Today / check-in (taps)**: 04:00 day boundary, mood/energy/sleep/food/drinks/notes, autosave + local draft, exercise, backfill via `/day/YYYY-MM-DD`.
 - [x] **3. Meds & supplements**
@@ -108,13 +122,18 @@ Open questions to ask before building (UX choices):
   - [x] "Meds today" toggles at the top of Today (and past days)
   - [x] Side-effect notes (Meds tab, med page, Today)
   - [x] Per-med page: details, 30-day history grid, its side effects
-  - [ ] ⚠️ Not committed yet (see "Do first")
-- [ ] **4. Dashboard**: week overview, mood + 7-day average, sleep/energy/exercise, food variety, "Logged X of last 30 days" ← **next**
-- [ ] **5. PWA + push**: manifest, service worker (Serwist), install prompt, push subscription, DST-safe cron
+- [ ] **4. Dashboard** (M): week overview, mood + 7-day average, sleep/energy/exercise, food variety, "Logged X of last 30 days" ← **next**
+- [ ] **5. PWA + push** (M): manifest, service worker (Serwist), install prompt, push subscription, DST-safe cron
   - Add `/api/cron` to `PUBLIC_PATHS` in `src/lib/supabase/proxy.ts` (protected by `CRON_SECRET` instead), and exclude PWA files from the proxy matcher.
-- [ ] **6. Rule-based messages + low-mood safety net** (with cooldowns)
-- [ ] **7. AI quick input**: Haiku parsing → preview → confirm, Zod validation, fallback to tap form
+- [ ] **6. Rule-based messages + low-mood safety net** (S): with cooldowns
+- [ ] **7. AI quick input** (M): Haiku parsing → preview → confirm, Zod validation, fallback to tap form
   - [ ] **Typed food logging**: "What did you eat?" → AI suggests food groups → chips stay editable. Add a `foods text[]` column. Same AI call as quick input.
   - Needs `ANTHROPIC_API_KEY` in `.env.local` (and later Vercel). Server-only secrets get their own `import 'server-only'` module, not `src/lib/env.ts`.
-- [ ] **8. AI tagging + weekly summary + patterns + "That's not right"**
-- [ ] **9. Export, settings, polish, empty states, a11y pass, deploy to Vercel**
+- [ ] **8. AI tagging + weekly summary + patterns + "That's not right"** (M)
+- [ ] **9. Export, settings, polish, empty states, a11y pass, deploy to Vercel** (M)
+
+## Parking lot (not now)
+
+Ideas that come up mid-feature land here, one line each, and stay until you pick them.
+
+- The v2 ideas (WHO-5, goals, life markers, Garmin, doctor report) are in [`docs/BRIEF.md`](docs/BRIEF.md) under "Nice-to-have".
