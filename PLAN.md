@@ -144,3 +144,4 @@ Ideas that come up mid-feature land here, one line each, and stay until you pick
 - Dashboard: at 320 px wide, the first two date labels almost touch.
 - Pin `react-is` to exactly the same version as React (remove the `^` in `package.json`).
 - Visual redesign of the whole app, maybe with the `frontend-design` skill. Suggested timing: after milestone 8, before the polish + a11y pass in 9.
+- Offline check-ins: answers saved without a connection are only sent when you open that same day again, although the app says "It'll sync when you're back online". Send leftover drafts from other days when the app opens.

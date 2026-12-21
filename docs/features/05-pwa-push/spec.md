@@ -61,14 +61,18 @@ Each step leaves the `quickChecks` (type check + tests) green.
 A tick means the code is written and the checks pass.
 
 Tested for real on the computer (21 Dec 2026): keys and migration in place, "Send a test" shows a
-notification. The reminder route sends one without a check-in, and skips it with one. Still open:
-everything on Vercel and the phone (steps 2 and 9).
+notification. The reminder route sends one without a check-in, and skips it with one.
+
+Tested for real on Vercel and the phone (21 Dec 2026): `feat/pwa` was promoted to production, and "Send
+a test" shows a notification on the phone. The installed app and the dashboard charts look right there
+too. Still open: the reminder arriving by itself at 21:00, and no reminder on an evening with a
+check-in.
 
 - [x] **1. Installable app.** Manifest, icons, and let the proxy pass the manifest and service worker
   through without a login. Add a few basic security headers, since the app is going public.
   - Files: `src/app/manifest.ts`, `public/icons/`, `src/proxy.ts`, `next.config.ts`
   - Check: both files load when logged out, and every other page still redirects to login
-- [ ] **2. First deploy.** Put it on Vercel in the Frankfurt region.
+- [x] **2. First deploy.** Put it on Vercel in the Frankfurt region.
   - Files: `vercel.json` (region only), `README.md` (deploy steps)
   - **You:** check that sign-ups are off in Supabase, create the Vercel project, add the env vars
   - Check: install it and log in on your phone. Look at the dashboard charts there too

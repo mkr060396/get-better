@@ -12,7 +12,6 @@
 // -----------------------------------------------------------------------------
 import { Suspense } from 'react'
 import { BottomNav, NavBar } from '@/components/bottom-nav'
-import { PwaSetup } from '@/components/pwa/pwa-setup'
 
 export default function AppLayout({ children }: LayoutProps<'/'>) {
   return (
@@ -26,8 +25,6 @@ export default function AppLayout({ children }: LayoutProps<'/'>) {
       <Suspense fallback={<NavBar pathname={null} />}>
         <BottomNav />
       </Suspense>
-      {/* Shows nothing: starts the service worker and listens for "can install" */}
-      <PwaSetup />
     </>
   )
 }

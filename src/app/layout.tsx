@@ -3,6 +3,7 @@
 // -----------------------------------------------------------------------------
 import type { Metadata, Viewport } from 'next'
 import { Geist } from 'next/font/google'
+import { PwaSetup } from '@/components/pwa/pwa-setup'
 import './globals.css'
 
 // next/font downloads the font at build time and self-hosts it, so there's no
@@ -35,7 +36,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="min-h-full font-sans">{children}</body>
+      <body className="min-h-full font-sans">
+        {children}
+        {/* Shows nothing: starts the service worker and listens for "can install" */}
+        <PwaSetup />
+      </body>
     </html>
   )
 }

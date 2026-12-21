@@ -6,7 +6,7 @@
 // effect) instead of the database. That's why the card starts out as "loading":
 // while the page is built on the server, there's no browser to ask yet.
 // -----------------------------------------------------------------------------
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import {
   removePushSubscription,
   savePushSubscription,
@@ -25,6 +25,9 @@ export function ReminderCard() {
   const [state, setState] = useState<ReminderState | 'loading'>('loading')
   const [message, setMessage] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
+  // Is a tap being handled right now? A ref, because the effect below has to read
+  // the newest value without running again.
+  const isBusy = useRef(false)
 
   useEffect(() => {
     // `active` prevents updating a card that has left the screen in the meantime.
@@ -33,7 +36,8 @@ export function ReminderCard() {
     async function load() {
       // The catch covers e.g. service workers being turned off in the browser.
       const next = await getReminderState().catch(() => 'unsupported' as const)
-      if (!active) return
+      // You may have tapped the switch while we were asking. The tap wins.
+      if (!active || isBusy.current) return
       setState(next)
       if (next !== 'on') return
 
@@ -46,21 +50,35 @@ export function ReminderCard() {
       if (active && !result.ok) setMessage(result.error)
     }
 
-    load().catch((error) => console.error('Checking the reminder failed', error))
+    function check() {
+      // Halfway through a tap the browser's answer can be wrong: it's subscribed
+      // already, but our server hasn't saved it yet.
+      if (document.visibilityState !== 'visible' || isBusy.current) return
+      load().catch((error) => console.error('Checking the reminder failed', error))
+    }
+
+    // Now, and every time you come back to the app: you may just have allowed (or
+    // blocked) notifications in the phone's settings.
+    check()
+    document.addEventListener('visibilitychange', check)
     return () => {
       active = false
+      document.removeEventListener('visibilitychange', check)
     }
   }, [])
 
   /** Runs one of the actions below: clears the old message, catches surprises. */
   function run(action: () => Promise<void>) {
     setMessage(null)
+    isBusy.current = true
     startTransition(async () => {
       try {
         await action()
       } catch (error) {
         console.error('Reminder action failed', error)
         setMessage(FAILED)
+      } finally {
+        isBusy.current = false
       }
     })
   }
@@ -74,10 +92,16 @@ export function ReminderCard() {
     }
 
     // toJSON() turns the browser's object into plain data we can send.
-    const result = await savePushSubscription(subscription.toJSON())
+    // The catch covers a dropped connection: then there's no answer at all.
+    const result = await savePushSubscription(subscription.toJSON()).catch((error) => {
+      console.error('Saving the subscription failed', error)
+      return { ok: false as const, error: FAILED }
+    })
     if (!result.ok) {
-      // Not saved, so nothing would ever arrive. Undo it, so the switch is honest.
+      // Not saved, so nothing would ever arrive. Undo it, so the switch is honest,
+      // and so it doesn't turn itself on at the next visit.
       await subscription.unsubscribe()
+      setState('off')
       setMessage(result.error)
       return
     }
@@ -86,14 +110,19 @@ export function ReminderCard() {
 
   async function turnOff() {
     const subscription = await getSubscription()
-    if (subscription) {
-      const { endpoint } = subscription
-      await subscription.unsubscribe()
-      // If this fails, it still stops: the push service answers "gone" the next
-      // time, and then the server cleans up by itself (see push-send.ts).
-      await removePushSubscription({ endpoint })
-    }
+    const endpoint = subscription?.endpoint
+    await subscription?.unsubscribe()
+    // From here on nothing can arrive on this device, so it IS off, whatever
+    // happens below.
     setState('off')
+
+    // If this fails, the server finds out by itself: the push service answers
+    // "gone" the next time, and then the row is removed (see push-send.ts).
+    if (endpoint) {
+      await removePushSubscription({ endpoint }).catch((error) =>
+        console.error('Removing the subscription failed', error),
+      )
+    }
   }
 
   async function sendTest() {

@@ -10,7 +10,7 @@
 // UTC+1 in winter and UTC+2 in summer.
 // -----------------------------------------------------------------------------
 import { describe, expect, it } from 'vitest'
-import { addDays, dayHref, formatShortDate, getLogicalToday, isDateString, relativeDayLabel } from '@/lib/dates'
+import { addDays, dayHref, formatShortDate, getLogicalToday, isDateString, relativeDayLabel, shouldReloadForNewDay } from '@/lib/dates'
 
 const CPH = 'Europe/Copenhagen'
 
@@ -32,6 +32,22 @@ describe('getLogicalToday (the 04:00 rule)', () => {
     const now = new Date('2026-12-17T12:00:00Z')
     expect(getLogicalToday('Pacific/Auckland', now)).toBe('2026-12-17') // 01:00 on the 18th -> the 17th
     expect(getLogicalToday('America/Los_Angeles', now)).toBe('2026-12-17') // 04:00 on the 17th
+  })
+})
+
+describe('shouldReloadForNewDay (is this page from an earlier day?)', () => {
+  const now = Date.parse('2026-12-22T20:00:00Z')
+  const minutesAgo = (minutes: number) => now - minutes * 60 * 1000
+
+  it.each([
+    ['the same day is fine', '2026-12-22', '2026-12-22', null, false],
+    ['the next day: reload', '2026-12-21', '2026-12-22', null, true],
+    ['into a new year: reload', '2026-12-31', '2027-01-01', null, true],
+    ['just reloaded: no endless loop', '2026-12-21', '2026-12-22', minutesAgo(1), false],
+    ['a while since the last try: try again', '2026-12-21', '2026-12-22', minutesAgo(5), true],
+    ['a phone clock that is behind', '2026-12-22', '2026-12-21', null, false],
+  ])('%s', (_name, shown, actual, lastReload, expected) => {
+    expect(shouldReloadForNewDay(shown, actual, lastReload, now)).toBe(expected)
   })
 })
 

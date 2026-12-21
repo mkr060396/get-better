@@ -64,9 +64,16 @@ async function openToday() {
   // Not open: start the app on Today.
   if (!existing) return self.clients.openWindow('/')
 
-  // Already open: bring it to the front, and go to Today if it's on another page.
+  // Already open: bring it to the front.
   const focused = await existing.focus()
+
+  // On Today already? Then we're done. The page can be from YESTERDAY, because
+  // phones keep apps in memory for days, but it checks that itself when it comes
+  // into view (src/components/check-in/new-day-guard.tsx). If we loaded it again
+  // from here too, two reloads would start at once, and something you're in the
+  // middle of typing could disappear.
   if (new URL(focused.url).pathname === '/') return
+
   try {
     await focused.navigate('/')
   } catch {

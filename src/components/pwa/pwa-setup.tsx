@@ -2,8 +2,9 @@
 // -----------------------------------------------------------------------------
 // PwaSetup: the app parts that have to start on every page
 // -----------------------------------------------------------------------------
-// Shows nothing. It sits in the (app) layout, so it runs once when you open the
-// app, no matter which page you land on.
+// Shows nothing. It sits in the root layout, so it runs once when you open the app,
+// no matter which page you land on. The login page counts too: the first time, that
+// is where you start, and Chrome may offer to install the app right there.
 // -----------------------------------------------------------------------------
 import { useEffect } from 'react'
 import { listenForInstallPrompt } from '@/lib/install-prompt'
