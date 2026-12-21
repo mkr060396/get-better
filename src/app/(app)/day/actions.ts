@@ -9,7 +9,17 @@
 //
 // Arguments are typed `unknown` on purpose: at runtime they're whatever the
 // browser sent, and typing them as trusted would be lying to ourselves.
+//
+// After a successful save, every action calls refresh(). Why, when the check-in
+// already shows your tap? Because of the DASHBOARD:
+// - Autosave waits 700 ms, so you can open the dashboard before the save is
+//   done. refresh() re-renders the page you're on by then, with the new data.
+// - Next.js keeps visited pages for the Back button. refresh() throws those
+//   old copies away.
+// It can't overwrite what you're typing: the form keeps its values in useState,
+// and that only reads the server's values the first time.
 // -----------------------------------------------------------------------------
+import { refresh } from 'next/cache'
 import { z } from 'zod'
 import { requireUser } from '@/lib/auth'
 import { isNotFuture as isAllowedDate } from '@/lib/settings'
@@ -49,6 +59,7 @@ export async function saveDayEntry(input: unknown): Promise<ActionResult> {
     console.error('saveDayEntry failed', error.message) // server log only
     return { ok: false, error: FRIENDLY_ERROR }
   }
+  refresh()
   return { ok: true, data: undefined }
 }
 
@@ -77,6 +88,7 @@ export async function addExercise(input: unknown): Promise<ActionResult<Exercise
     console.error('addExercise failed', error?.message)
     return { ok: false, error: "Couldn't add that just now. Try again in a moment?" }
   }
+  refresh()
   return { ok: true, data }
 }
 
@@ -92,5 +104,6 @@ export async function deleteExercise(input: unknown): Promise<ActionResult> {
     console.error('deleteExercise failed', error.message)
     return { ok: false, error: "Couldn't remove that just now. Try again?" }
   }
+  refresh()
   return { ok: true, data: undefined }
 }

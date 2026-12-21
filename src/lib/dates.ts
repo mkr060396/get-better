@@ -75,6 +75,15 @@ export function formatDayLabel(date: DateString): string {
   }).format(new Date(`${date}T00:00:00Z`))
 }
 
+/** Short label for chart axes, e.g. '5 Dec'. */
+export function formatShortDate(date: DateString): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC', // same reason as in formatDayLabel
+  }).format(new Date(`${date}T00:00:00Z`))
+}
+
 /** URL for a day: today is always "/", past days are "/day/YYYY-MM-DD". */
 export function dayHref(date: DateString, today: DateString): string {
   return date === today ? '/' : `/day/${date}`

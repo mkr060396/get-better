@@ -10,7 +10,7 @@
 // UTC+1 in winter and UTC+2 in summer.
 // -----------------------------------------------------------------------------
 import { describe, expect, it } from 'vitest'
-import { addDays, dayHref, getLogicalToday, isDateString, relativeDayLabel } from '@/lib/dates'
+import { addDays, dayHref, formatShortDate, getLogicalToday, isDateString, relativeDayLabel } from '@/lib/dates'
 
 const CPH = 'Europe/Copenhagen'
 
@@ -63,6 +63,10 @@ describe('links and labels', () => {
   it('links today to "/" and other days to their own page', () => {
     expect(dayHref(today, today)).toBe('/')
     expect(dayHref('2026-12-16', today)).toBe('/day/2026-12-16')
+  })
+
+  it('has a short label for chart axes', () => {
+    expect(formatShortDate('2026-12-05')).toBe('5 Dec')
   })
 
   it('says Today and Yesterday, then falls back to the date', () => {

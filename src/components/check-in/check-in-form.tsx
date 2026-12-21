@@ -12,14 +12,10 @@
 // -----------------------------------------------------------------------------
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Tables } from '@/lib/supabase/database.types'
+import { ENERGY_OPTIONS, MOOD_OPTIONS, SLEEP_QUALITY_OPTIONS } from '@/lib/scales'
 import type { DayEntryPatch } from '@/lib/validation/day'
 import { FoodChips } from './food-chips'
-import {
-  ENERGY_OPTIONS,
-  MOOD_OPTIONS,
-  SLEEP_QUALITY_OPTIONS,
-  ScalePicker,
-} from './scale-picker'
+import { ScalePicker } from './scale-picker'
 import { Stepper } from './stepper'
 import { readDraft, useAutosave, type SaveStatus } from './use-autosave'
 
