@@ -8,12 +8,11 @@
 //   is the accessible name. (Emoji names read aloud are often odd.)
 // -----------------------------------------------------------------------------
 import { useId } from 'react'
-
-export type ScaleOption = { emoji: string; label: string }
+import type { ScaleOptions } from '@/lib/scales'
 
 type Props = {
   label: string
-  options: readonly [ScaleOption, ScaleOption, ScaleOption, ScaleOption, ScaleOption]
+  options: ScaleOptions
   value: number | null
   onChange: (value: number | null) => void
 }
@@ -54,28 +53,3 @@ export function ScalePicker({ label, options, value, onChange }: Props) {
     </div>
   )
 }
-
-// The three scales used in the check-in. 1 = lowest, 5 = highest.
-export const MOOD_OPTIONS = [
-  { emoji: '😞', label: 'Rough' },
-  { emoji: '😕', label: 'Meh' },
-  { emoji: '😐', label: 'OK' },
-  { emoji: '🙂', label: 'Good' },
-  { emoji: '😄', label: 'Great' },
-] as const
-
-export const ENERGY_OPTIONS = [
-  { emoji: '😴', label: 'Empty' },
-  { emoji: '🥱', label: 'Low' },
-  { emoji: '😐', label: 'OK' },
-  { emoji: '🙂', label: 'Good' },
-  { emoji: '🤩', label: 'Buzzing' },
-] as const
-
-export const SLEEP_QUALITY_OPTIONS = [
-  { emoji: '😫', label: 'Awful' },
-  { emoji: '😕', label: 'Poor' },
-  { emoji: '😐', label: 'OK' },
-  { emoji: '🙂', label: 'Good' },
-  { emoji: '😌', label: 'Great' },
-] as const

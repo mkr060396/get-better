@@ -4,23 +4,30 @@ This file tracks **where we are** between sessions. The full spec is in [`docs/B
 
 ---
 
-## 👉 Start here (handover, last updated 19 Dec 2026)
+## 👉 Start here (handover, last updated 21 Dec 2026)
 
 ### Where we are
-- ✅ Milestones **1–3 done and tested** (foundation, check-in, meds incl. a dose per time of day).
-- ✅ **AI harness added**: your own workflow as slash commands (see below).
-- ⏭️ **Next: Milestone 4, the Dashboard.**
+- ✅ Milestones **1–4 done and tested** (foundation, check-in, meds, dashboard).
+- The dashboard is on the branch `feat/dashboard`. It needs to be merged into `main`.
+- ⏭️ **Next: Milestone 5, PWA + push** (install the app on your phone, and get reminders).
 
-The Next.js "Issues" badge is solved (19 Dec): no issues on any page when logged in.
+### What to do next
+1. **You:** merge `feat/dashboard` into `main`, if you haven't yet.
+2. **You:** open the project folder in Claude Code and type:
+   > /spec 5
 
-### How to start the new session
-Open the project folder in Claude Code and type:
-> /spec 4
+### Good to know for the next session
+- Push notifications and cron jobs are good topics for `/implement learn`.
+- The dashboard hasn't been tried on a real phone or with a real screen reader. Milestone 5 needs a real phone
+  anyway, so check the charts then.
+- The `reviewer` agent didn't see the 5 fixes made during milestone 4's `/verify`. They were checked in the
+  browser and with tests.
+- Small leftovers from milestone 4 are in the Parking lot.
 
 ### The workflow (one milestone at a time)
 | Step | Command | What happens |
 |---|---|---|
-| 1 | `/spec 4` | Claude writes a short spec. You approve it once. |
+| 1 | `/spec 5` | Claude writes a short spec. You approve it once. |
 | 2 | `/implement` or `/implement learn` | Claude builds it, or you write the key parts with guidance. |
 | 3 | `/verify` | All checks + an independent review + a short manual test list. |
 | 4 | `/finish` | Updates this file, drafts commit + PR. You approve git. |
@@ -37,20 +44,9 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | Regenerate DB types | `npm run db:types` |
 | What's applied in Supabase? | `npx supabase migration list --remote` |
 
-### Milestone 4 plan (not started)
-Install **Recharts** (already approved). Build on `/dashboard`:
-- "This week" overview: mood, sleep, food variety, exercise, drinks
-- Mood trend: daily dots + smoothed **7-day rolling average** line
-- Sleep, energy and exercise trends
-- Food variety: groups per day + weekly coverage of the 8 groups
-- **"Logged X of the last 30 days"**, never streaks
-- Empty states: graphs explain they need a few days of data
-- Must handle missing values (partial days) without breaking
-
-Open questions to ask before building (UX choices):
-- Time range control (7 / 30 / 90 days?) or fixed views?
-- What counts as a "logged" day: any `day_entries` row, or only rows with a mood?
-- How to show meds on the dashboard (if at all) in v1?
+### Milestone 4 documents (done)
+- What we agreed to build, and why: [`spec.md`](docs/features/04-dashboard/spec.md)
+- What was checked, fixed and left open: [`verify.md`](docs/features/04-dashboard/verify.md)
 
 ---
 
@@ -63,10 +59,12 @@ Open questions to ask before building (UX choices):
 | Dates / 04:00 rule | `src/lib/dates.ts` · user's time zone + today: `src/lib/settings.ts` |
 | Check-in (Today + past days) | `src/components/check-in/` (`day-view.tsx` loads data, `check-in-form.tsx`, `use-autosave.ts`, …) · actions `src/app/(app)/day/actions.ts` |
 | Meds | `src/lib/meds.ts` (constants, helpers) · `src/lib/meds-data.ts` (queries) · `src/components/meds/` · actions `src/app/(app)/meds/actions.ts` · pages `src/app/(app)/meds/` |
+| Dashboard | `src/lib/dashboard.ts` (the maths) · `dashboard-text.ts` (sentences) · `dashboard-data.ts` (query) · `src/components/dashboard/` (cards + charts) · page `src/app/(app)/dashboard/` |
+| Mood/energy/sleep scales | `src/lib/scales.ts` (emoji + labels, shared by check-in and dashboard) |
 | Validation (Zod) | `src/lib/validation/day.ts`, `meds.ts` |
 | Styles | `src/app/globals.css` (colour tokens, `.field` `.btn-primary` `.btn-secondary` `.card` `.chip`) |
 | Database | `supabase/migrations/` (3 migrations, all pushed) |
-| Tests | `*.test.ts` next to the code (so far `src/lib/dates.test.ts`) · `vitest.config.ts` |
+| Tests | `*.test.ts` next to the code (`src/lib/`: dates, dashboard, dashboard-text, format, scales) · `vitest.config.ts` |
 | AI harness | `.claude/`: `skills/`, `agents/`, `hooks/check-on-stop.mjs`, `settings.json`, `harness.json` (branch + check commands; run `/add-harness` to update) |
 
 ## Gotchas (things that bit us)
@@ -78,6 +76,9 @@ Open questions to ask before building (UX choices):
 - **Never edit a migration that's already pushed.** Add a new file instead.
 - **Supabase CLI 3.x defaults to a local DB (needs Docker).** Our npm scripts add `--remote`. Add it yourself for other `npx supabase db …` commands.
 - **Tailwind scans every text file in the project** (code comments AND Markdown like this file). Never write a made-up arbitrary-value class (a utility name followed by square brackets with placeholder dots inside) anywhere, or Tailwind generates broken CSS and the build fails. Describe it in words instead.
+- **Call `refresh()` after a successful save** (see `src/app/(app)/day/actions.ts`). Without it, the dashboard could miss a check-in you just made, and the Back button could show an old copy. The price: each autosave also reloads the data for the page you're on.
+- **Don't import lists or constants from a `'use client'` file into a Server Component.** You get a reference, not the real value. Put them in a plain file, like `src/lib/scales.ts`.
+- **Recharts needs `react-is` in the same version as React.** A mismatch can make charts render empty. Update them together.
 - **The harness's last step is `/finish`, not `/ship`:** Claude Code reserves the name `/ship`, so a project skill with that name never loads.
 - `.env*` files are blocked for Claude by your permission settings: you edit `.env.local` / `.env.example` yourself (template in README).
 
@@ -87,7 +88,11 @@ Open questions to ask before building (UX choices):
 |---|---|---|
 | UI components | **Plain Tailwind** (no shadcn) | Your call. Shared styles are small `@apply` classes in `globals.css`. |
 | Tests | **Vitest**, for pure logic in `src/lib/` | The harness needs tests; same tool as your workout planner. |
-| Charts | **Recharts** (install in M4) | Simple, well documented. |
+| Charts | **Recharts** (added in M4) | Simple, well documented. |
+| Dashboard time range | **Fixed 30 days** | Matches "logged X of the last 30 days". A longer view has nothing to show yet. |
+| A "logged" day | **At least one check-in field filled, or one exercise** | Tapping and then clearing a value leaves an empty row, which shouldn't count. |
+| 7-day average | That day + the 6 before, **needs 3 logged days** | One single day shouldn't look like a trend. |
+| Meds on the dashboard | **Not in v1** | Each med page already has a 30-day history. |
 | Supabase | **Hosted, EU region** (no local Docker stack) | Docker isn't installed. Migrations are still SQL files in the repo. |
 | Next.js caching | **Cache Components ON** (template default) | Becomes the default in the next major. |
 | Auth check | `getClaims()` in proxy + `requireUser()` in every page/action + RLS | Proxy = fast redirect; `requireUser` = real check; RLS = last line of defence. |
@@ -119,8 +124,8 @@ Sizes: **S** = 1–2 evenings · **M** = 1–2 weeks of evenings · **L** = seve
   - [x] "Meds today" toggles at the top of Today (and past days)
   - [x] Side-effect notes (Meds tab, med page, Today)
   - [x] Per-med page: details, 30-day history grid, its side effects
-- [ ] **4. Dashboard** (M): week overview, mood + 7-day average, sleep/energy/exercise, food variety, "Logged X of last 30 days" ← **next**
-- [ ] **5. PWA + push** (M): manifest, service worker (Serwist), install prompt, push subscription, DST-safe cron
+- [x] **4. Dashboard** (M): week overview, mood + 7-day average, sleep/energy/exercise, food variety, "Logged X of last 30 days"
+- [ ] **5. PWA + push** (M): manifest, service worker (Serwist), install prompt, push subscription, DST-safe cron ← **next**
   - Add `/api/cron` to `PUBLIC_PATHS` in `src/lib/supabase/proxy.ts` (protected by `CRON_SECRET` instead), and exclude PWA files from the proxy matcher.
 - [ ] **6. Rule-based messages + low-mood safety net** (S): with cooldowns
 - [ ] **7. AI quick input** (M): Haiku parsing → preview → confirm, Zod validation, fallback to tap form
@@ -134,3 +139,7 @@ Sizes: **S** = 1–2 evenings · **M** = 1–2 weeks of evenings · **L** = seve
 Ideas that come up mid-feature land here, one line each, and stay until you pick them.
 
 - The v2 ideas (WHO-5, goals, life markers, Garmin, doctor report) are in [`docs/BRIEF.md`](docs/BRIEF.md) under "Nice-to-have".
+- Open a past day from the Dashboard (it's in the brief, but wasn't in milestone 4's spec).
+- Dashboard: with only one average value, the average line is invisible (`trend-chart.tsx`).
+- Dashboard: at 320 px wide, the first two date labels almost touch.
+- Pin `react-is` to exactly the same version as React (remove the `^` in `package.json`).

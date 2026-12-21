@@ -1,9 +1,17 @@
 // -----------------------------------------------------------------------------
-// Dashboard (/dashboard). Placeholder until Milestone 4.
+// Dashboard (/dashboard): how things have been going
+// -----------------------------------------------------------------------------
+// This file only LOADS the data. The path it takes:
+//
+//   database rows ─► buildDays()      one item per day, with gaps  (lib/dashboard.ts)
+//                 ─► DashboardView    picks out numbers and charts
 // -----------------------------------------------------------------------------
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { requireUser } from '@/lib/auth'
+import { getDashboardDays } from '@/lib/dashboard-data'
+import { getUserToday } from '@/lib/settings'
+import { DashboardView } from '@/components/dashboard/dashboard-view'
 import { CardSkeleton, PageHeader } from '@/components/page-header'
 
 export const metadata: Metadata = { title: 'Dashboard' }
@@ -20,14 +28,20 @@ export default function DashboardPage() {
 }
 
 async function DashboardContent() {
-  await requireUser()
+  const { supabase } = await requireUser()
+  const today = await getUserToday(supabase) // "today" follows the 04:00 rule
+  const days = await getDashboardDays(supabase, today)
 
-  return (
-    <section className="card">
-      <p className="font-medium">Your trends will grow here 🌿</p>
-      <p className="mt-1 text-sm text-muted">
-        Graphs need a few days of check-ins before they have something to show.
-      </p>
-    </section>
-  )
+  if (!days) {
+    return (
+      <section className="card">
+        <p className="font-medium">Couldn&apos;t load your dashboard just now</p>
+        <p className="mt-1 text-sm text-muted">
+          Everything you logged is safe. Try again in a moment.
+        </p>
+      </section>
+    )
+  }
+
+  return <DashboardView days={days} />
 }
