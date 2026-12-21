@@ -19,7 +19,9 @@ import type { Database } from './database.types'
 import { env } from '@/lib/env'
 
 // Paths reachable without logging in.
-const PUBLIC_PATHS = ['/login']
+// /api/cron is called by Vercel, which has no login. Those routes check
+// CRON_SECRET themselves (see src/lib/reminder.ts).
+const PUBLIC_PATHS = ['/login', '/api/cron']
 
 export async function updateSession(request: NextRequest) {
   // Start with a "pass the request through" response. If Supabase refreshes

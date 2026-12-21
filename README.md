@@ -28,16 +28,18 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 # "Publishable" key (sb_publishable_...). Safe in the browser; RLS protects data.
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
 
-# --- Needed in later milestones ---
+# --- Evening reminder ---
 # "Secret" key (sb_secret_...). Bypasses RLS! Server only, never NEXT_PUBLIC_.
 SUPABASE_SECRET_KEY=
-ANTHROPIC_API_KEY=
 # Generate with: npx web-push generate-vapid-keys
 NEXT_PUBLIC_VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
 VAPID_SUBJECT=mailto:you@example.com
-# Any long random string; protects the cron reminder route.
+# Any long random string; protects the reminder route (/api/cron/reminder).
 CRON_SECRET=
+
+# --- Needed in later milestones ---
+ANTHROPIC_API_KEY=
 ```
 
 The same block should also live in `.env.example` (committed, no real values).
@@ -77,6 +79,18 @@ npm run dev
 ```
 
 Open <http://localhost:3000>.
+
+### 5. Deploy to Vercel
+
+1. Check that sign-ups are off (step 3.6): from now on the login page is public.
+2. On [vercel.com](https://vercel.com): **Add New → Project**, and import this repo.
+3. Add the variables from step 2 under **Environment Variables**, then deploy.
+   After changing one later, redeploy: running versions keep the old value.
+4. Open the address on your phone, log in, and install the app from **Settings**.
+
+[`vercel.json`](vercel.json) holds the rest: servers in Frankfurt, and the reminder at
+21:00 Danish time (it can arrive up to 15 minutes later on the free plan). The schedule
+only runs on the production deployment.
 
 ## Scripts
 

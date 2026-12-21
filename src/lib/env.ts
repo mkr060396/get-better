@@ -9,12 +9,11 @@
 // missing AI key doesn't crash pages that don't need AI.
 //
 // NOTE: only NEXT_PUBLIC_* variables exist in the browser. Server-only secrets
-// (service key, Anthropic key, VAPID private key, CRON_SECRET) will get their
-// own `server-only` module when we need them, so they can never leak into a
-// client bundle by accident.
+// (secret key, VAPID private key, CRON_SECRET) live in env-server.ts, so they can
+// never leak into a client bundle by accident.
 // -----------------------------------------------------------------------------
 
-function required(name: string, value: string | undefined): string {
+export function required(name: string, value: string | undefined): string {
   if (!value) {
     throw new Error(
       `Missing env var: ${name}. Copy .env.example to .env.local and fill it in.`,
@@ -34,5 +33,9 @@ export const env = {
       'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     )
+  },
+  /** The public half of the push key pair. The browser needs it to subscribe. */
+  get vapidPublicKey() {
+    return required('NEXT_PUBLIC_VAPID_PUBLIC_KEY', process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY)
   },
 }

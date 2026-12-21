@@ -143,3 +143,4 @@ Ideas that come up mid-feature land here, one line each, and stay until you pick
 - Dashboard: with only one average value, the average line is invisible (`trend-chart.tsx`).
 - Dashboard: at 320 px wide, the first two date labels almost touch.
 - Pin `react-is` to exactly the same version as React (remove the `^` in `package.json`).
+- Visual redesign of the whole app, maybe with the `frontend-design` skill. Suggested timing: after milestone 8, before the polish + a11y pass in 9.

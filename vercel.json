@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "schedules": {
+    "evening-reminder": {
+      "schedule": "0 21 * * *",
+      "timezone": "Europe/Copenhagen",
+      "path": "/api/cron/reminder",
+      "requestMethod": "GET"
+    }
+  }
+}
