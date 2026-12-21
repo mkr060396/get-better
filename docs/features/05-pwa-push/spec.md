@@ -61,8 +61,8 @@ Each step leaves the `quickChecks` (type check + tests) green.
 A tick means the code is written and the checks pass.
 
 Tested for real on the computer (21 Dec 2026): keys and migration in place, "Send a test" shows a
-notification, and the reminder route answers 200 with one reminder sent. Still open: the route on a day
-with a check-in, and everything on Vercel and the phone (steps 2 and 9).
+notification. The reminder route sends one without a check-in, and skips it with one. Still open:
+everything on Vercel and the phone (steps 2 and 9).
 
 - [x] **1. Installable app.** Manifest, icons, and let the proxy pass the manifest and service worker
   through without a login. Add a few basic security headers, since the app is going public.
