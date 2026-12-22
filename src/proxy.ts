@@ -15,8 +15,9 @@ export const config = {
   matcher: [
     // Run on everything EXCEPT static files. Without this, the auth redirect
     // would also block CSS/JS/images and the login page would look broken.
-    // Later (Milestone 5) we'll also exclude the PWA files (manifest, service
-    // worker) and the cron route (which uses CRON_SECRET instead of a login).
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    // The two PWA files are excluded as well. The browser fetches the manifest
+    // without login cookies, and it refuses a service worker (sw.js) that
+    // answers with a redirect.
+    '/((?!_next/static|_next/image|favicon.ico|manifest\\.webmanifest$|sw\\.js$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 }

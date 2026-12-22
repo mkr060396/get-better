@@ -10,19 +10,21 @@
 // -----------------------------------------------------------------------------
 import { notFound, redirect } from 'next/navigation'
 import { requireUser } from '@/lib/auth'
-import { getUserToday } from '@/lib/settings'
-import { formatDayLabel, isDateString, relativeDayLabel } from '@/lib/dates'
+import { getTimezone } from '@/lib/settings'
+import { formatDayLabel, getLogicalToday, isDateString, relativeDayLabel } from '@/lib/dates'
 import { getMedications } from '@/lib/meds-data'
 import { isScheduledOn } from '@/lib/meds'
 import { MedsTodayCard } from '@/components/meds/meds-today-card'
 import { CheckInForm, EMPTY_DAY, type DayValues } from './check-in-form'
 import { DayNav } from './day-nav'
 import { ExerciseSection } from './exercise-section'
+import { NewDayGuard } from './new-day-guard'
 
 /** `date` omitted = today. */
 export async function DayView({ date: requestedDate }: { date?: string }) {
   const { supabase } = await requireUser()
-  const today = await getUserToday(supabase)
+  const timeZone = await getTimezone(supabase)
+  const today = getLogicalToday(timeZone) // with the 04:00 rule
 
   if (requestedDate !== undefined) {
     if (!isDateString(requestedDate)) notFound() // e.g. /day/banana -> 404
@@ -68,8 +70,10 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
     ? { ...entry, sleep_hours: entry.sleep_hours === null ? null : Number(entry.sleep_hours) }
     : EMPTY_DAY
 
+  // The guard loads the page again if you come back to it on a later day. Then
+  // "Today" and "Yesterday" would point to the wrong day.
   return (
-    <>
+    <NewDayGuard today={today} timeZone={timeZone}>
       <header className="mb-4">
         <h1 className="text-2xl font-semibold">{relativeDayLabel(date, today)}</h1>
         <p className="mt-1 text-muted">
@@ -99,6 +103,6 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
       <CheckInForm key={`form-${date}`} date={date} isToday={isToday} initial={initial}>
         <ExerciseSection key={date} date={date} initial={exerciseResult.data ?? []} />
       </CheckInForm>
-    </>
+    </NewDayGuard>
   )
 }

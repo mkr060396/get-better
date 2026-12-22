@@ -5,12 +5,15 @@
 //   - "Need someone to talk to?" support resources (Livslinien + 112)
 //   - the "not medical advice" line
 // Both are static content, so they're in the instant shell (no Suspense).
-// Reminders, export, etc. come in later milestones.
+// The reminder and install cards ask the BROWSER for their state, not the
+// database, so they don't need Suspense either. Export comes in a later milestone.
 // -----------------------------------------------------------------------------
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { requireUser } from '@/lib/auth'
 import { CardSkeleton, PageHeader } from '@/components/page-header'
+import { InstallCard } from '@/components/pwa/install-card'
+import { ReminderCard } from '@/components/settings/reminder-card'
 import { signOut } from './actions'
 
 export const metadata: Metadata = { title: 'Settings' }
@@ -58,6 +61,9 @@ export default function SettingsPage() {
             </li>
           </ul>
         </section>
+
+        <ReminderCard />
+        <InstallCard />
 
         <Suspense fallback={<CardSkeleton />}>
           <AccountCard />

@@ -56,6 +56,29 @@ export function getLogicalToday(timeZone: string = DEFAULT_TIMEZONE, now: Date =
   return localHour < DAY_START_HOUR ? addDays(localDate, -1) : localDate
 }
 
+/** Wait this long before reloading for a new day again: 5 minutes. */
+const NEW_DAY_RETRY_MS = 5 * 60 * 1000
+
+/**
+ * Was this page made on an earlier day than it is now? Then it has to be loaded
+ * again (see components/check-in/new-day-guard.tsx).
+ *
+ * Why the waiting time? The phone and the server can disagree when the phone's
+ * clock is wrong. The phone says "it's tomorrow", we reload, the server answers
+ * with today again, and so on: an endless loop. With a pause between two tries
+ * that can't happen, and a clock that's only a few minutes off sorts itself out.
+ */
+export function shouldReloadForNewDay(
+  shownToday: DateString,
+  actualToday: DateString,
+  lastReload: number | null,
+  now: number,
+): boolean {
+  // 'YYYY-MM-DD' strings sort like dates, so <= means "the same day or earlier".
+  if (actualToday <= shownToday) return false
+  return lastReload === null || now - lastReload >= NEW_DAY_RETRY_MS
+}
+
 /** Add (or subtract) whole days to a 'YYYY-MM-DD' string. */
 export function addDays(date: DateString, days: number): DateString {
   // Do the maths in UTC so DST changes can never shift the result by an hour.
