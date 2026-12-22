@@ -103,7 +103,7 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | Sleep hours input | **− / + stepper**, 0.5 h steps from 7 h | Same pattern as the drink counters. |
 | Food logging | **Tap chips for now**; typed foods + AI in M7 | You find chips abstract; changing later is cheap (same groups, additive column). |
 | Doses per day | **Several per med** (`times_of_day` list + `slot` per log) | `as_needed` is a special slot, used alone. |
-| Dose per time | **One dose field per chosen time** (`dose_by_slot` jsonb) | e.g. Elvanse morning 40 mg / midday 20 mg. |
+| Dose per time | **One dose field per chosen time** (`dose_by_slot` jsonb) | e.g. a higher dose in the morning than at midday. |
 | Dose history | **Each tick saves a copy of the dose** (`dose_logs.dose`), looked up on the server | Old days keep showing what you took after a dose change. Older ticks are NULL = unknown. |
 | Meds toggles | **Top of Today**, grouped by time of day | Easy to tick during the day. |
 | Side effects | Meds tab + "+ Side effect" link on Today | Full history in Meds, quick capture on Today. |

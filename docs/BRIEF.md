@@ -6,8 +6,8 @@ Do not re-ask the questions that produced this brief unless something
 here is genuinely ambiguous or missing.
 
 > **About the person you're building for:** a frontend developer (~4 years,
-> strong on React/frontend, learning full-stack and app architecture). They have
-> ADHD. Follow their global CLAUDE.md: teach as you go, explain the *why*,
+> strong on React/frontend, learning full-stack and app architecture). They
+> prefer short, clear text. Follow their global CLAUDE.md: teach as you go, explain the *why*,
 > comment code generously, keep explanations short and scannable, ask before
 > making ambiguous architecture/library decisions, suggest (don't run) git
 > commits, and keep a `PLAN.md` progress file updated between sessions.
@@ -20,7 +20,7 @@ here is genuinely ambiguous or missing.
 A **phone-first, installable web app (PWA)** for one person to track and plan
 the things that affect how they feel: mood, energy, sleep, medication and
 supplements, side effects, food variety, exercise, and caffeine/alcohol/water.
-It was born from dealing with depression, ADHD, burnout and a bad diet — so the
+It should also work on low-energy days, when everything takes effort — so the
 app must be **extremely low-friction and never guilt-inducing**. One evening
 check-in (~30 seconds, mostly taps, or one typed sentence parsed by AI) is the
 heart of it. The app reflects progress back with simple graphs and **warm,
