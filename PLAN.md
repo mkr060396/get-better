@@ -4,30 +4,31 @@ This file tracks **where we are** between sessions. The full spec is in [`docs/B
 
 ---
 
-## 👉 Start here (handover, last updated 21 Dec 2026)
+## 👉 Start here (handover, last updated 22 Dec 2026)
 
 ### Where we are
-- ✅ Milestones **1–4 done and tested** (foundation, check-in, meds, dashboard).
-- The dashboard is on the branch `feat/dashboard`. It needs to be merged into `main`.
-- ⏭️ **Next: Milestone 5, PWA + push** (install the app on your phone, and get reminders).
+- ✅ Milestones **1–5 done** (foundation, check-in, meds, dashboard, PWA + push).
+- The app is live on Vercel, installed on your phone, and sends a reminder at 21:00 if you haven't checked in.
+- Milestone 5 is on the branch `feat/pwa`. It needs to be merged into `main`.
+- ⏭️ **Next: Milestone 6, rule-based messages + low-mood safety net.**
 
 ### What to do next
-1. **You:** merge `feat/dashboard` into `main`, if you haven't yet.
-2. **You:** open the project folder in Claude Code and type:
-   > /spec 5
+1. **You:** merge `feat/pwa` into `main`, if you haven't yet. Then check in Vercel that the newest
+   deployment from `main` is the one in production.
+2. **You:** finish the short phone tests at the bottom of milestone 5's [`verify.md`](docs/features/05-pwa-push/verify.md).
+   The main one: check in before 21:00, and no reminder should come.
+3. **You:** open the project folder in Claude Code and type:
+   > /spec 6
 
 ### Good to know for the next session
-- Push notifications and cron jobs are good topics for `/implement learn`.
-- The dashboard hasn't been tried on a real phone or with a real screen reader. Milestone 5 needs a real phone
-  anyway, so check the charts then.
-- The `reviewer` agent didn't see the 5 fixes made during milestone 4's `/verify`. They were checked in the
-  browser and with tests.
-- Small leftovers from milestone 4 are in the Parking lot.
+- The app is public now, but only you can log in. It uses the same real database as your computer.
+- Small leftovers from milestone 5 are in its `verify.md` ("Nice to have"). Bigger ones are in the Parking lot.
+- The dashboard hasn't been tried with a real screen reader yet.
 
 ### The workflow (one milestone at a time)
 | Step | Command | What happens |
 |---|---|---|
-| 1 | `/spec 5` | Claude writes a short spec. You approve it once. |
+| 1 | `/spec 6` | Claude writes a short spec. You approve it once. |
 | 2 | `/implement` or `/implement learn` | Claude builds it, or you write the key parts with guidance. |
 | 3 | `/verify` | All checks + an independent review + a short manual test list. |
 | 4 | `/finish` | Updates this file, drafts commit + PR. You approve git. |
@@ -44,9 +45,9 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | Regenerate DB types | `npm run db:types` |
 | What's applied in Supabase? | `npx supabase migration list --remote` |
 
-### Milestone 4 documents (done)
-- What we agreed to build, and why: [`spec.md`](docs/features/04-dashboard/spec.md)
-- What was checked, fixed and left open: [`verify.md`](docs/features/04-dashboard/verify.md)
+### Milestone 5 documents (done)
+- What we agreed to build, and why: [`spec.md`](docs/features/05-pwa-push/spec.md)
+- What was checked, fixed and left open: [`verify.md`](docs/features/05-pwa-push/verify.md)
 
 ---
 
@@ -55,16 +56,20 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | Area | Files |
 |---|---|
 | Auth | `src/proxy.ts` + `src/lib/supabase/proxy.ts` (redirects, session refresh) · `src/lib/auth.ts` (`requireUser()`) · `src/app/login/` |
-| Supabase clients | `src/lib/supabase/server.ts`, `client.ts` · generated types `database.types.ts` |
+| Supabase clients | `src/lib/supabase/server.ts`, `client.ts` · `admin.ts` (secret key, skips RLS: **only** for the reminder route) · generated types `database.types.ts` |
 | Dates / 04:00 rule | `src/lib/dates.ts` · user's time zone + today: `src/lib/settings.ts` |
-| Check-in (Today + past days) | `src/components/check-in/` (`day-view.tsx` loads data, `check-in-form.tsx`, `use-autosave.ts`, …) · actions `src/app/(app)/day/actions.ts` |
+| Check-in (Today + past days) | `src/components/check-in/` (`day-view.tsx` loads data, `check-in-form.tsx`, `use-autosave.ts`, `new-day-guard.tsx` reloads an old page, …) · actions `src/app/(app)/day/actions.ts` |
 | Meds | `src/lib/meds.ts` (constants, helpers) · `src/lib/meds-data.ts` (queries) · `src/components/meds/` · actions `src/app/(app)/meds/actions.ts` · pages `src/app/(app)/meds/` |
 | Dashboard | `src/lib/dashboard.ts` (the maths) · `dashboard-text.ts` (sentences) · `dashboard-data.ts` (query) · `src/components/dashboard/` (cards + charts) · page `src/app/(app)/dashboard/` |
+| Installable app | `src/app/manifest.ts` · `public/icons/` · `public/sw.js` (service worker: shows notifications) · `src/lib/install-prompt.ts` · `src/components/pwa/` |
+| Reminder: on/off + test | `src/components/settings/reminder-card.tsx` · `src/lib/push-client.ts` (browser side) · `push.ts` (texts, helpers) · actions `src/app/(app)/settings/actions.ts` |
+| Reminder: sending at 21:00 | `vercel.json` (the schedule) → `src/app/api/cron/reminder/route.ts` → `src/lib/reminder.ts` (the rule) → `push-send.ts` |
+| Env variables | `src/lib/env.ts` (public) · `env-server.ts` (secrets, server only) |
 | Mood/energy/sleep scales | `src/lib/scales.ts` (emoji + labels, shared by check-in and dashboard) |
-| Validation (Zod) | `src/lib/validation/day.ts`, `meds.ts` |
+| Validation (Zod) | `src/lib/validation/day.ts`, `meds.ts`, `push.ts` |
 | Styles | `src/app/globals.css` (colour tokens, `.field` `.btn-primary` `.btn-secondary` `.card` `.chip`) |
-| Database | `supabase/migrations/` (3 migrations, all pushed) |
-| Tests | `*.test.ts` next to the code (`src/lib/`: dates, dashboard, dashboard-text, format, scales) · `vitest.config.ts` |
+| Database | `supabase/migrations/` (4 migrations, all pushed) |
+| Tests | `*.test.ts` next to the code (`src/lib/`: dates, dashboard, dashboard-text, format, push, reminder, scales, service-worker, validation/push) · `vitest.config.ts` |
 | AI harness | `.claude/`: `skills/`, `agents/`, `hooks/check-on-stop.mjs`, `settings.json`, `harness.json` (branch + check commands; run `/add-harness` to update) |
 
 ## Gotchas (things that bit us)
@@ -81,6 +86,10 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 - **Recharts needs `react-is` in the same version as React.** A mismatch can make charts render empty. Update them together.
 - **The harness's last step is `/finish`, not `/ship`:** Claude Code reserves the name `/ship`, so a project skill with that name never loads.
 - `.env*` files are blocked for Claude by your permission settings: you edit `.env.local` / `.env.example` yourself (template in README).
+- **A phone keeps the app in memory for days.** A page can still show yesterday's form. `NewDayGuard` reloads it, so wrap every new page where you fill in something for "today".
+- **A new public address needs two things:** the proxy must let it through (`PUBLIC_PATHS`, or the matcher in `src/proxy.ts`), and it needs its own protection. A redirect to the login quietly breaks `sw.js` and scheduled jobs.
+- **Vercel only runs schedules on the production deployment.** After changing an env variable, redeploy: running versions keep the old value.
+- **The repo is public.** No personal health details, medicine names or keys in code, docs or commit messages.
 
 ## Decisions made
 
@@ -110,6 +119,11 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | Unticked dose | Saved as `taken = false`, shown neutrally | Never shown as "missed" or in red. |
 | Tab bar | Wrapped in `<Suspense>` | `usePathname()` is request-time on dynamic routes. |
 | Food group values | snake_case keys in DB, labels in `src/lib/food-groups.ts` | Labels can change without a migration. Keep DB CHECK + TS list in sync. |
+| Hosting | **Vercel, already in M5** | A phone needs an HTTPS address to install the app and get push. |
+| Service worker | **Small and hand-written**, no Serwist | Serwist is mainly for offline caching, which v1 doesn't have. |
+| 21:00 all year | **One Vercel Schedule in Danish time** (beta) | Vercel handles daylight saving. Backup plan in milestone 5's spec. |
+| "Checked in" for the reminder | **Mood or energy filled in** | One coffee tapped at noon shouldn't cancel the evening reminder. |
+| Reminder on/off | **Per device: a saved subscription = on** | One source of truth. `reminder_time` and `reminders_enabled` in the DB are unused for now. |
 | AI cost | Haiku 5.5 for parsing/tagging, Sonnet 5.5 for weekly summary | Estimated under ~25 kr/year. Set a spend limit in the Claude Console. |
 
 ## Milestones
@@ -125,14 +139,13 @@ Sizes: **S** = 1–2 evenings · **M** = 1–2 weeks of evenings · **L** = seve
   - [x] Side-effect notes (Meds tab, med page, Today)
   - [x] Per-med page: details, 30-day history grid, its side effects
 - [x] **4. Dashboard** (M): week overview, mood + 7-day average, sleep/energy/exercise, food variety, "Logged X of last 30 days"
-- [ ] **5. PWA + push** (M): manifest, service worker (Serwist), install prompt, push subscription, DST-safe cron ← **next**
-  - Add `/api/cron` to `PUBLIC_PATHS` in `src/lib/supabase/proxy.ts` (protected by `CRON_SECRET` instead), and exclude PWA files from the proxy matcher.
-- [ ] **6. Rule-based messages + low-mood safety net** (S): with cooldowns
+- [x] **5. PWA + push** (M): manifest, service worker, install card, reminder switch + test button, reminder at 21:00, first deploy to Vercel
+- [ ] **6. Rule-based messages + low-mood safety net** (S): with cooldowns ← **next**
 - [ ] **7. AI quick input** (M): Haiku parsing → preview → confirm, Zod validation, fallback to tap form
   - [ ] **Typed food logging**: "What did you eat?" → AI suggests food groups → chips stay editable. Add a `foods text[]` column. Same AI call as quick input.
   - Needs `ANTHROPIC_API_KEY` in `.env.local` (and later Vercel). Server-only secrets get their own `import 'server-only'` module, not `src/lib/env.ts`.
 - [ ] **8. AI tagging + weekly summary + patterns + "That's not right"** (M)
-- [ ] **9. Export, settings, polish, empty states, a11y pass, deploy to Vercel** (M)
+- [ ] **9. Export, settings, polish, empty states, a11y pass** (M). Already deployed in M5.
 
 ## Parking lot (not now)
 

@@ -65,8 +65,7 @@ notification. The reminder route sends one without a check-in, and skips it with
 
 Tested for real on Vercel and the phone (21 Dec 2026): `feat/pwa` was promoted to production, and "Send
 a test" shows a notification on the phone. The installed app and the dashboard charts look right there
-too. Still open: the reminder arriving by itself at 21:00, and no reminder on an evening with a
-check-in.
+too. The reminder arrived by itself that evening. Still open: no reminder on an evening with a check-in.
 
 - [x] **1. Installable app.** Manifest, icons, and let the proxy pass the manifest and service worker
   through without a login. Add a few basic security headers, since the app is going public.
