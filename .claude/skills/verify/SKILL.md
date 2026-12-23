@@ -20,8 +20,16 @@ preview. The project's own rules are in `CLAUDE.md` (and `AGENTS.md`, if there i
    `defaultBranch`, including uncommitted changes and new files, and include its findings.
 5. Write a **manual test list** of at most 5 checks for me to do by hand. For an
    app, include reloading or restarting it (is everything still saved?) and one check at
-   phone size. If `preview` is set, do that one there, once the branch is pushed.
+   phone size. Split it in two:
+   - **Now:** everything I can test before the branch is pushed.
+   - **After pushing or deploying:** only what can't be tested earlier, such as on the
+     `preview` (if it's set) or on a real phone.
 6. Write all of the above to `verify.md` in the feature folder.
-7. If anything is red, ❌ or a "must fix" from the reviewer, list it and suggest going
-   back to `/implement`. Never call the feature done while a check fails. If everything
-   is green, say the next step is `/finish`.
+7. If anything is red or ❌, or the reviewer found a "must fix" or "should fix", list it
+   and ask once: "Shall I fix these now?" On yes: fix them, add tests, run every check
+   again, let the `reviewer` check the fixes, and update `verify.md`. After 2 rounds of
+   fixes, stop and show me what's left. Suggest `/implement` only if the plan itself is
+   wrong. Never call the feature done while a check fails.
+8. When everything is green, ask me to do the "Now" tests and tell you how they went. Tick
+   the ones that worked in `verify.md`. If one failed, treat it like a finding in step 7.
+   When they're all ticked, say the next step is `/finish`.

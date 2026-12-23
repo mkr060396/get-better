@@ -13,7 +13,8 @@ The PR is for me, not a reviewer: it gives a clean history on GitHub, and a `pre
 test, if the project has one. Keep the description short.
 
 1. Find the newest folder in `docs/features/` and read `spec.md` and `verify.md`. If
-   verify.md shows anything red, stop.
+   verify.md shows anything red, stop. If a "Now" test in the manual test list is still
+   open, ask me how it went before you carry on.
 2. Update `PLAN.md`: tick the feature's done items, set its status to ✅, and bring any
    handover notes, gotchas and decisions in it up to date.
 3. Draft:
@@ -22,8 +23,9 @@ test, if the project has one. Keep the description short.
      the logic works. No test lists: testing belongs in `/verify`.
 4. Show me both. **Ask before running any git or gh command.** When I approve: commit,
    push the branch, and open the PR against `defaultBranch` with `gh pr create`.
-   Remind me to do the manual test list before merging (on the `preview`, if there is one).
-   I merge it myself. If the repo has no GitHub remote, skip the push and PR and say so.
+   Remind me of the "After pushing or deploying" tests, if there are any, and do the ones
+   for the `preview` before merging. I merge it myself. If the repo has no GitHub remote,
+   skip the push and PR and say so.
 5. Ask one question: "Anything about the harness that annoyed you this time?" If I answer,
    append one dated line to `docs/harness-notes.md` (create it if missing). If I say no,
    skip it.

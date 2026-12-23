@@ -142,7 +142,7 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 
 ## Milestones
 
-Sizes: **S** = 1–2 evenings · **M** = 1–2 weeks of evenings · **L** = several weeks. (Claude's first guesses: change them freely.)
+Sizes: **S** = up to a day · **M** = 2–3 days · **L** = longer, so split it. (Based on how long milestones 4–6 really took.)
 
 - [x] **1. Foundation**: scaffold, Supabase schema + RLS, auth, tab layout, Settings support resources (Livslinien, 112) + not-medical-advice line. Sign-ups disabled.
 - [x] **2. Today / check-in (taps)**: 04:00 day boundary, mood/energy/sleep/food/drinks/notes, autosave + local draft, exercise, backfill via `/day/YYYY-MM-DD`.
