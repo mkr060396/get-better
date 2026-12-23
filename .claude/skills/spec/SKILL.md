@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 This is a solo hobby project: I'm my own client, so the main risk is scope creep,
 not unclear requirements. Keep the spec short and fit it to the feature's size in
-PLAN.md (S = 1–2 evenings, M = 1–2 weeks of evenings, L = several weeks).
+PLAN.md, which also says what the sizes mean.
 
 1. Read `PLAN.md` and find the feature (or milestone) matching "$ARGUMENTS". Read the
    project rules (`CLAUDE.md`, and `AGENTS.md` if there is one), and any project brief that
