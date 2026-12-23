@@ -50,7 +50,17 @@ function writeDraft(date: string, patch: DayEntryPatch) {
   }
 }
 
-export function useAutosave(date: string) {
+export type SyncReport =
+  /** Something changed, and isn't saved yet. */
+  | { type: 'edited'; patch: DayEntryPatch }
+  /** Saved, at this time on the server's clock. `unsaved` = what changed while saving. */
+  | { type: 'saved'; savedAt: number; unsaved: DayEntryPatch }
+
+/**
+ * `onSync` hears about every change and every successful save. Give it a function that
+ * stays the same between renders, or `queue` and `flush` are new every time.
+ */
+export function useAutosave(date: string, onSync: (report: SyncReport) => void) {
   const [status, setStatus] = useState<SaveStatus>('idle')
   const [errorText, setErrorText] = useState<string | null>(null)
 
@@ -77,6 +87,7 @@ export function useAutosave(date: string) {
         if (!result.ok) throw new Error(result.error)
         setErrorText(null)
         setStatus('saved')
+        onSync({ type: 'saved', savedAt: result.data.savedAt, unsaved: pending.current })
       } catch (error) {
         // Put the failed changes back UNDER any newer ones made meanwhile.
         pending.current = { ...patch, ...pending.current }
@@ -91,7 +102,7 @@ export function useAutosave(date: string) {
     await request
     inFlight.current = null
     return Object.keys(pending.current).length === 0
-  }, [date])
+  }, [date, onSync])
 
   /** Record a change and schedule a save. */
   const queue = useCallback(
@@ -99,10 +110,11 @@ export function useAutosave(date: string) {
       pending.current = { ...pending.current, ...patch }
       writeDraft(date, pending.current) // safe on the phone immediately
       setStatus('saving')
+      onSync({ type: 'edited', patch })
       if (timer.current) clearTimeout(timer.current)
       timer.current = setTimeout(() => void flush(), DEBOUNCE_MS)
     },
-    [date, flush],
+    [date, flush, onSync],
   )
 
   // Save right away when the app goes to the background (switching apps,

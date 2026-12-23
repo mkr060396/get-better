@@ -18,8 +18,8 @@ test, if the project has one. Keep the description short.
    handover notes, gotchas and decisions in it up to date.
 3. Draft:
    - a conventional commit message (`feat: …`),
-   - a PR description: what and why (2–3 lines), the manual test list from verify.md,
-     and anything moved to the Parking lot.
+   - a PR description: a small summary of the problem or feature, what is changed, and how
+     the logic works. No test lists: testing belongs in `/verify`.
 4. Show me both. **Ask before running any git or gh command.** When I approve: commit,
    push the branch, and open the PR against `defaultBranch` with `gh pr create`.
    Remind me to do the manual test list before merging (on the `preview`, if there is one).

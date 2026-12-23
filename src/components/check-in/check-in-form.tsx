@@ -10,14 +10,15 @@
 //
 // Every field is optional. Partial check-ins are completely fine.
 // -----------------------------------------------------------------------------
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { Tables } from '@/lib/supabase/database.types'
 import { ENERGY_OPTIONS, MOOD_OPTIONS, SLEEP_QUALITY_OPTIONS } from '@/lib/scales'
 import type { DayEntryPatch } from '@/lib/validation/day'
+import { MessageUnderDone, useMessageEvents } from '@/components/messages/today-messages'
 import { FoodChips } from './food-chips'
 import { ScalePicker } from './scale-picker'
 import { Stepper } from './stepper'
-import { readDraft, useAutosave, type SaveStatus } from './use-autosave'
+import { readDraft, useAutosave, type SaveStatus, type SyncReport } from './use-autosave'
 
 /** The editable fields of a day entry (everything except ids and timestamps). */
 export type DayValues = Pick<
@@ -68,7 +69,26 @@ type Props = {
 export function CheckInForm({ date, isToday, initial, children }: Props) {
   const [values, setValues] = useState<DayValues>(initial)
   const [doneMessage, setDoneMessage] = useState<string | null>(null)
-  const { status, errorText, queue, flush } = useAutosave(date)
+
+  // Gentle messages need to know if what's on screen is saved yet (see
+  // lib/message-slots.ts). useCallback keeps this the same function between renders.
+  const reportEvent = useMessageEvents()
+  const onSync = useCallback(
+    (report: SyncReport) => {
+      if (report.type === 'edited') {
+        reportEvent({ type: 'edited', hasMood: 'mood' in report.patch })
+      } else {
+        reportEvent({
+          type: 'saved',
+          savedAt: report.savedAt,
+          stillUnsaved: Object.keys(report.unsaved).length > 0,
+          moodStillUnsaved: 'mood' in report.unsaved,
+        })
+      }
+    },
+    [reportEvent],
+  )
+  const { status, errorText, queue, flush } = useAutosave(date, onSync)
 
   // Restore unsaved changes from a previous visit (e.g. made while offline).
   // This must run in an effect: localStorage only exists in the browser, and
@@ -89,6 +109,7 @@ export function CheckInForm({ date, isToday, initial, children }: Props) {
   }
 
   async function handleDone() {
+    reportEvent({ type: 'done' }) // from now on, a message may show under the button
     const allSaved = await flush()
     const touchedAnything = Object.values(values).some((v) => v !== null)
     if (!touchedAnything) {
@@ -213,6 +234,8 @@ export function CheckInForm({ date, isToday, initial, children }: Props) {
       <p role="status" className="min-h-6 text-center font-medium">
         {doneMessage}
       </p>
+
+      <MessageUnderDone />
     </div>
   )
 }
