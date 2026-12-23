@@ -4,31 +4,35 @@ This file tracks **where we are** between sessions. The full spec is in [`docs/B
 
 ---
 
-## 👉 Start here (handover, last updated 22 Dec 2026)
+## 👉 Start here (handover, last updated 23 Dec 2026)
 
 ### Where we are
-- ✅ Milestones **1–5 done** (foundation, check-in, meds, dashboard, PWA + push).
+- ✅ Milestones **1–6 done** (foundation, check-in, meds, dashboard, PWA + push, gentle messages).
 - The app is live on Vercel, installed on your phone, and sends a reminder at 21:00 if you haven't checked in.
-- Milestone 5 is on the branch `feat/pwa`. It needs to be merged into `main`.
-- ⏭️ **Next: Milestone 6, rule-based messages + low-mood safety net.**
+- Today can now show one gentle message, or a support card when your mood has been very low for a while.
+- Milestone 6 is on the branch `feat/gentle-messages`. It needs to be merged into `main`.
+- ⏭️ **Next: Milestone 7, AI quick input.**
 
 ### What to do next
-1. **You:** merge `feat/pwa` into `main`, if you haven't yet. Then check in Vercel that the newest
+1. **You:** do tests 1–3 at the bottom of milestone 6's [`verify.md`](docs/features/06-gentle-messages/verify.md),
+   if you haven't yet. Then merge `feat/gentle-messages` into `main`, and check in Vercel that the newest
    deployment from `main` is the one in production.
-2. **You:** finish the short phone tests at the bottom of milestone 5's [`verify.md`](docs/features/05-pwa-push/verify.md).
-   The main one: check in before 21:00, and no reminder should come.
+2. **You:** once it's in production, do phone tests 4 and 5 in the same list.
 3. **You:** open the project folder in Claude Code and type:
-   > /spec 6
+   > /spec 7
 
 ### Good to know for the next session
 - The app is public now, but only you can log in. It uses the same real database as your computer.
-- Small leftovers from milestone 5 are in its `verify.md` ("Nice to have"). Bigger ones are in the Parking lot.
+- Small leftovers from milestones 5 and 6 are in their `verify.md` ("Nice to have"). Bigger ones are in the
+  Parking lot.
+- Milestone 7 is the first one with AI. It needs an `ANTHROPIC_API_KEY`, and it's a good one for `learn` mode.
+- Never log a fake low mood to look at the support card: it would start the real 7-day cooldown.
 - The dashboard hasn't been tried with a real screen reader yet.
 
 ### The workflow (one milestone at a time)
 | Step | Command | What happens |
 |---|---|---|
-| 1 | `/spec 6` | Claude writes a short spec. You approve it once. |
+| 1 | `/spec 7` | Claude writes a short spec. You approve it once. |
 | 2 | `/implement` or `/implement learn` | Claude builds it, or you write the key parts with guidance. |
 | 3 | `/verify` | All checks + an independent review + a short manual test list. |
 | 4 | `/finish` | Updates this file, drafts commit + PR. You approve git. |
@@ -45,9 +49,9 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | Regenerate DB types | `npm run db:types` |
 | What's applied in Supabase? | `npx supabase migration list --remote` |
 
-### Milestone 5 documents (done)
-- What we agreed to build, and why: [`spec.md`](docs/features/05-pwa-push/spec.md)
-- What was checked, fixed and left open: [`verify.md`](docs/features/05-pwa-push/verify.md)
+### Milestone 6 documents (done)
+- What we agreed to build, and why: [`spec.md`](docs/features/06-gentle-messages/spec.md)
+- What was checked, fixed and left open: [`verify.md`](docs/features/06-gentle-messages/verify.md)
 
 ---
 
@@ -61,15 +65,18 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | Check-in (Today + past days) | `src/components/check-in/` (`day-view.tsx` loads data, `check-in-form.tsx`, `use-autosave.ts`, `new-day-guard.tsx` reloads an old page, …) · actions `src/app/(app)/day/actions.ts` |
 | Meds | `src/lib/meds.ts` (constants, helpers) · `src/lib/meds-data.ts` (queries) · `src/components/meds/` · actions `src/app/(app)/meds/actions.ts` · pages `src/app/(app)/meds/` |
 | Dashboard | `src/lib/dashboard.ts` (the maths) · `dashboard-text.ts` (sentences) · `dashboard-data.ts` (query) · `src/components/dashboard/` (cards + charts) · page `src/app/(app)/dashboard/` |
+| Gentle messages: which one | `src/lib/messages.ts` (rules, texts, limits, cooldowns) · `messages-data.ts` (query) · actions `src/app/(app)/messages-actions.ts` ("shown" and "hide") |
+| Gentle messages: where on the page | `src/lib/message-slots.ts` (top, under "Done", or nowhere) · `src/components/messages/` |
+| Support links (Livslinien, 112) | `src/components/support-links.tsx`, used in Settings and on the support card |
 | Installable app | `src/app/manifest.ts` · `public/icons/` · `public/sw.js` (service worker: shows notifications) · `src/lib/install-prompt.ts` · `src/components/pwa/` |
 | Reminder: on/off + test | `src/components/settings/reminder-card.tsx` · `src/lib/push-client.ts` (browser side) · `push.ts` (texts, helpers) · actions `src/app/(app)/settings/actions.ts` |
 | Reminder: sending at 21:00 | `vercel.json` (the schedule) → `src/app/api/cron/reminder/route.ts` → `src/lib/reminder.ts` (the rule) → `push-send.ts` |
 | Env variables | `src/lib/env.ts` (public) · `env-server.ts` (secrets, server only) |
 | Mood/energy/sleep scales | `src/lib/scales.ts` (emoji + labels, shared by check-in and dashboard) |
-| Validation (Zod) | `src/lib/validation/day.ts`, `meds.ts`, `push.ts` |
+| Validation (Zod) | `src/lib/validation/day.ts`, `meds.ts`, `messages.ts`, `push.ts` |
 | Styles | `src/app/globals.css` (colour tokens, `.field` `.btn-primary` `.btn-secondary` `.card` `.chip`) |
 | Database | `supabase/migrations/` (4 migrations, all pushed) |
-| Tests | `*.test.ts` next to the code (`src/lib/`: dates, dashboard, dashboard-text, format, push, reminder, scales, service-worker, validation/push) · `vitest.config.ts` |
+| Tests | `*.test.ts` next to the code (`src/lib/`: dates, dashboard, dashboard-text, format, message-slots, messages, push, reminder, scales, service-worker, validation/messages, validation/push) · `vitest.config.ts` |
 | AI harness | `.claude/`: `skills/`, `agents/`, `hooks/check-on-stop.mjs`, `settings.json`, `harness.json` (branch + check commands; run `/add-harness` to update) |
 
 ## Gotchas (things that bit us)
@@ -88,6 +95,9 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 - `.env*` files are blocked for Claude by your permission settings: you edit `.env.local` / `.env.example` yourself (template in README).
 - **A phone keeps the app in memory for days.** A page can still show yesterday's form. `NewDayGuard` reloads it, so wrap every new page where you fill in something for "today".
 - **A new public address needs two things:** the proxy must let it through (`PUBLIC_PATHS`, or the matcher in `src/proxy.ts`), and it needs its own protection. A redirect to the login quietly breaks `sw.js` and scheduled jobs.
+- **Supabase filters become part of the web address,** and addresses end up in logs. Never filter on something that says anything about your health, like a message's key. Filter on dates or ids, and pick the rest in code. Data you save is not part of the address.
+- **Next.js keeps a page in memory when you go to another tab in the app.** Its `useState` values are still old when you come back. A `useLayoutEffect` cleanup runs when the page is hidden, so that's the place to reset something (see `today-messages.tsx`).
+- **"Exists on the page" is not "seen".** A card far below the screen has already run its effects. Use an `IntersectionObserver` when it matters (see `message-card.tsx`).
 - **Vercel only runs schedules on the production deployment.** After changing an env variable, redeploy: running versions keep the old value.
 - **The repo is public.** No personal health details, medicine names or keys in code, docs or commit messages.
 
@@ -124,6 +134,10 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | 21:00 all year | **One Vercel Schedule in Danish time** (beta) | Vercel handles daylight saving. Backup plan in milestone 5's spec. |
 | "Checked in" for the reminder | **Mood or energy filled in** | One coffee tapped at noon shouldn't cancel the evening reminder. |
 | Reminder on/off | **Per device: a saved subscription = on** | One source of truth. `reminder_time` and `reminders_enabled` in the DB are unused for now. |
+| Gentle messages | **At most one a day, and nothing else while mood is very low** | Several cards would be noise. A tip about water feels wrong on a very bad day. |
+| When a message counts as shown | **After 1 second in view** | Too early, and the support card could be on cooldown for a week without being seen. |
+| Meds message | **Only about ticking,** never about taking | No tick doesn't mean not taken, and the app never gives advice about doses. |
+| Cards and tapping | **A card never appears or moves things while you tap** | Everything autosaves, so a jump could save a wrong answer. |
 | AI cost | Haiku 5.5 for parsing/tagging, Sonnet 5.5 for weekly summary | Estimated under ~25 kr/year. Set a spend limit in the Claude Console. |
 
 ## Milestones
@@ -140,8 +154,8 @@ Sizes: **S** = 1–2 evenings · **M** = 1–2 weeks of evenings · **L** = seve
   - [x] Per-med page: details, 30-day history grid, its side effects
 - [x] **4. Dashboard** (M): week overview, mood + 7-day average, sleep/energy/exercise, food variety, "Logged X of last 30 days"
 - [x] **5. PWA + push** (M): manifest, service worker, install card, reminder switch + test button, reminder at 21:00, first deploy to Vercel
-- [ ] **6. Rule-based messages + low-mood safety net** (S): with cooldowns ← **next**
-- [ ] **7. AI quick input** (M): Haiku parsing → preview → confirm, Zod validation, fallback to tap form
+- [x] **6. Rule-based messages + low-mood safety net** (S): five gentle messages and a support card, with cooldowns
+- [ ] **7. AI quick input** (M) ← **next**: Haiku parsing → preview → confirm, Zod validation, fallback to tap form
   - [ ] **Typed food logging**: "What did you eat?" → AI suggests food groups → chips stay editable. Add a `foods text[]` column. Same AI call as quick input.
   - Needs `ANTHROPIC_API_KEY` in `.env.local` (and later Vercel). Server-only secrets get their own `import 'server-only'` module, not `src/lib/env.ts`.
 - [ ] **8. AI tagging + weekly summary + patterns + "That's not right"** (M)
@@ -158,3 +172,5 @@ Ideas that come up mid-feature land here, one line each, and stay until you pick
 - Pin `react-is` to exactly the same version as React (remove the `^` in `package.json`).
 - Visual redesign of the whole app, maybe with the `frontend-design` skill. Suggested timing: after milestone 8, before the polish + a11y pass in 9.
 - Offline check-ins: answers saved without a connection are only sent when you open that same day again, although the app says "It'll sync when you're back online". Send leftover drafts from other days when the app opens.
+- After "Hide" on a message, keyboard and screen reader users lose their place on the page. Fits the a11y pass in 9.
+- Turn off `logging.serverFunctions` in `next.config.ts`: while developing, Next.js prints everything you save, notes included, in your own terminal.

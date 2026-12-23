@@ -39,8 +39,11 @@ const FRIENDLY_ERROR = "Couldn't save that just now. It's kept on your phone; we
  * Autosave: insert-or-update ("upsert") the day's row with ONLY the changed fields.
  * On conflict with the existing (user_id, date) row, Postgres updates just the
  * columns we sent and leaves the rest alone.
+ *
+ * Returns WHEN it was saved. The page compares that with when its data was loaded,
+ * to know if the data already includes this change (see lib/message-slots.ts).
  */
-export async function saveDayEntry(input: unknown): Promise<ActionResult> {
+export async function saveDayEntry(input: unknown): Promise<ActionResult<{ savedAt: number }>> {
   const { user, supabase } = await requireUser()
 
   const parsed = SaveDaySchema.safeParse(input)
@@ -60,7 +63,7 @@ export async function saveDayEntry(input: unknown): Promise<ActionResult> {
     return { ok: false, error: FRIENDLY_ERROR }
   }
   refresh()
-  return { ok: true, data: undefined }
+  return { ok: true, data: { savedAt: Date.now() } }
 }
 
 export type ExerciseRow = Pick<Tables<'exercises'>, 'id' | 'type' | 'minutes' | 'effort'>

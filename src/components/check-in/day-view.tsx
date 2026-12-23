@@ -14,6 +14,9 @@ import { getTimezone } from '@/lib/settings'
 import { formatDayLabel, getLogicalToday, isDateString, relativeDayLabel } from '@/lib/dates'
 import { getMedications } from '@/lib/meds-data'
 import { isScheduledOn } from '@/lib/meds'
+import { pickMessage } from '@/lib/messages'
+import { getMessageData } from '@/lib/messages-data'
+import { MessageAtTop, TodayMessages } from '@/components/messages/today-messages'
 import { MedsTodayCard } from '@/components/meds/meds-today-card'
 import { CheckInForm, EMPTY_DAY, type DayValues } from './check-in-form'
 import { DayNav } from './day-nav'
@@ -35,7 +38,7 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
   const isToday = date === today
 
   // Run all queries at the same time instead of one after the other.
-  const [entryResult, exerciseResult, allMeds, doseResult] = await Promise.all([
+  const [entryResult, exerciseResult, allMeds, doseResult, messageData] = await Promise.all([
     supabase
       .from('day_entries')
       .select(
@@ -50,6 +53,8 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
       .order('created_at'),
     getMedications(supabase),
     supabase.from('dose_logs').select('medication_id, slot, taken, dose').eq('date', date),
+    // Gentle messages are only for Today, not for past days.
+    isToday ? getMessageData(supabase, today, timeZone) : null,
   ])
 
   // Meds to show for this day: scheduled on that date, PLUS any med that has
@@ -70,6 +75,11 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
     ? { ...entry, sleep_hours: entry.sleep_hours === null ? null : Number(entry.sleep_hours) }
     : EMPTY_DAY
 
+  // null = nothing to say, or the data couldn't be loaded. Both are fine: the
+  // check-in works the same without a message.
+  const input = messageData?.input
+  const message = input ? pickMessage({ ...input, meds: allMeds }, input.history, today) : null
+
   // The guard loads the page again if you come back to it on a later day. Then
   // "Today" and "Yesterday" would point to the wrong day.
   return (
@@ -83,26 +93,30 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
 
       <DayNav date={date} today={today} />
 
-      {/* Why the keys below contain the date: a different day = a fresh component
+      {/* Why the keys here contain the date: a different day = a fresh component
           with fresh state. Without it, React would reuse the old state when you
-          switch days. The prefix ("meds-", "form-") matters too: these two are
-          siblings, and siblings must never share the same key. */}
+          switch days. That includes the moment a new day starts while Today is open.
+          The prefix ("meds-", "form-") matters too: these two are siblings, and
+          siblings must never share the same key. */}
+      <TodayMessages key={`messages-${date}`} message={message} loadedAt={messageData?.loadedAt ?? 0}>
+        <MessageAtTop />
 
-      {/* Only shown once you've added meds; Today stays minimal otherwise. */}
-      {dayMeds.length > 0 && (
-        <MedsTodayCard
-          key={`meds-${date}`}
-          date={date}
-          today={today}
-          meds={dayMeds}
-          initialTaken={initialTaken}
-          loggedDoses={loggedDoses}
-        />
-      )}
+        {/* Only shown once you've added meds; Today stays minimal otherwise. */}
+        {dayMeds.length > 0 && (
+          <MedsTodayCard
+            key={`meds-${date}`}
+            date={date}
+            today={today}
+            meds={dayMeds}
+            initialTaken={initialTaken}
+            loggedDoses={loggedDoses}
+          />
+        )}
 
-      <CheckInForm key={`form-${date}`} date={date} isToday={isToday} initial={initial}>
-        <ExerciseSection key={date} date={date} initial={exerciseResult.data ?? []} />
-      </CheckInForm>
+        <CheckInForm key={`form-${date}`} date={date} isToday={isToday} initial={initial}>
+          <ExerciseSection key={date} date={date} initial={exerciseResult.data ?? []} />
+        </CheckInForm>
+      </TodayMessages>
     </NewDayGuard>
   )
 }

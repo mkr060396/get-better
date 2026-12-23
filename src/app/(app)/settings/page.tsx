@@ -14,6 +14,7 @@ import { requireUser } from '@/lib/auth'
 import { CardSkeleton, PageHeader } from '@/components/page-header'
 import { InstallCard } from '@/components/pwa/install-card'
 import { ReminderCard } from '@/components/settings/reminder-card'
+import { SupportLinks } from '@/components/support-links'
 import { signOut } from './actions'
 
 export const metadata: Metadata = { title: 'Settings' }
@@ -32,34 +33,7 @@ export default function SettingsPage() {
           <p className="mt-1 text-sm text-muted">
             Talking to someone can really help, on any kind of day.
           </p>
-          <ul className="mt-4 flex flex-col gap-3">
-            <li>
-              {/* tel: links open the phone dialer on Android */}
-              <a href="tel:+4570201201" className="btn-secondary w-full justify-between">
-                <span>Livslinien</span>
-                <span className="text-muted">70 201 201</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.livslinien.dk"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-secondary w-full justify-between"
-              >
-                <span>livslinien.dk</span>
-                <span className="text-muted" aria-hidden="true">
-                  ↗
-                </span>
-              </a>
-            </li>
-            <li>
-              <a href="tel:112" className="btn-secondary w-full justify-between">
-                <span>Emergency</span>
-                <span className="text-muted">112</span>
-              </a>
-            </li>
-          </ul>
+          <SupportLinks />
         </section>
 
         <ReminderCard />
