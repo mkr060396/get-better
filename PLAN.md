@@ -11,7 +11,7 @@ This file tracks **where we are** between sessions. The full spec is in [`docs/B
 - The app is live on Vercel, installed on your phone, and sends a reminder at 21:00 if you haven't checked in.
 - Today can now show one gentle message, or a support card when your mood has been very low for a while.
 - Milestone 6 is on the branch `feat/gentle-messages`. It needs to be merged into `main`.
-- ⏭️ **Next: Milestone 7, AI quick input.**
+- ⏭️ **Next: Milestone 7, Habit tracker.** (New. AI quick input is now 8.)
 
 ### What to do next
 1. **You:** do tests 1–3 at the bottom of milestone 6's [`verify.md`](docs/features/06-gentle-messages/verify.md),
@@ -25,7 +25,10 @@ This file tracks **where we are** between sessions. The full spec is in [`docs/B
 - The app is public now, but only you can log in. It uses the same real database as your computer.
 - Small leftovers from milestones 5 and 6 are in their `verify.md` ("Nice to have"). Bigger ones are in the
   Parking lot.
-- Milestone 7 is the first one with AI. It needs an `ANTHROPIC_API_KEY`, and it's a good one for `learn` mode.
+- Milestone 7 (habits) can copy a lot from meds: `medications` + `dose_logs`, and the "Meds today" card.
+- Milestone 8 is the first one with AI. It needs an `ANTHROPIC_API_KEY`, and it's a good one for `learn` mode.
+- The habit tracker was added on 23 Dec 2026, so later milestones moved down one. The specs for 4–6 still use
+  the old numbers (AI was 7 and 8, polish was 9).
 - Never log a fake low mood to look at the support card: it would start the real 7-day cooldown.
 - The dashboard hasn't been tried with a real screen reader yet.
 
@@ -120,7 +123,7 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | Check-in saving | **Autosave + "Done" button** | Every tap saves itself; Done gives the "finished" moment. |
 | Mood/energy input | **Emoji faces** with word labels | Quick to read when tired; labels for screen readers. |
 | Sleep hours input | **− / + stepper**, 0.5 h steps from 7 h | Same pattern as the drink counters. |
-| Food logging | **Tap chips for now**; typed foods + AI in M7 | You find chips abstract; changing later is cheap (same groups, additive column). |
+| Food logging | **Tap chips for now**; typed foods + AI in M8 | You find chips abstract; changing later is cheap (same groups, additive column). |
 | Doses per day | **Several per med** (`times_of_day` list + `slot` per log) | `as_needed` is a special slot, used alone. |
 | Dose per time | **One dose field per chosen time** (`dose_by_slot` jsonb) | e.g. a higher dose in the morning than at midday. |
 | Dose history | **Each tick saves a copy of the dose** (`dose_logs.dose`), looked up on the server | Old days keep showing what you took after a dose change. Older ticks are NULL = unknown. |
@@ -138,6 +141,7 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | When a message counts as shown | **After 1 second in view** | Too early, and the support card could be on cooldown for a week without being seen. |
 | Meds message | **Only about ticking,** never about taking | No tick doesn't mean not taken, and the app never gives advice about doses. |
 | Cards and tapping | **A card never appears or moves things while you tap** | Everything autosaves, so a jump could save a wrong answer. |
+| Habit tracker | **In v1, before the AI milestones** | Quick input and the weekly summary can then be built with habits in mind. |
 | AI cost | Haiku 5.5 for parsing/tagging, Sonnet 5.5 for weekly summary | Estimated under ~25 kr/year. Set a spend limit in the Claude Console. |
 
 ## Milestones
@@ -155,11 +159,28 @@ Sizes: **S** = up to a day · **M** = 2–3 days · **L** = longer, so split it.
 - [x] **4. Dashboard** (M): week overview, mood + 7-day average, sleep/energy/exercise, food variety, "Logged X of last 30 days"
 - [x] **5. PWA + push** (M): manifest, service worker, install card, reminder switch + test button, reminder at 21:00, first deploy to Vercel
 - [x] **6. Rule-based messages + low-mood safety net** (S): five gentle messages and a support card, with cooldowns
-- [ ] **7. AI quick input** (M) ← **next**: Haiku parsing → preview → confirm, Zod validation, fallback to tap form
+- [ ] **7. Habit tracker** (M) ← **next**: create your own habits, tick them on Today, see them on the Dashboard
+  - Starting point for `/spec 7` (suggestions, not final):
+    - **Setup:** name, optional emoji, and how often. Pause keeps the history.
+    - **How often**, one of three: every day · X times a week, any day · on set days, like "every second Sunday"
+      (weekday + every 1, 2, 3… weeks + a start date).
+    - **Today:** a "Habits" card under Meds with chips to tick. "X times a week" shows a count, like "1 of 3 this week".
+      Habits on set days show up on the days they're due.
+    - **Dashboard:** one card, one line per habit, like "4 of the last 7 days", or "Last done 20 Dec" for rarer ones. No streaks, nothing shown as "missed".
+    - **Manage:** its own page, opened from the Today card and from Settings. No fifth tab.
+      It says when a habit is next due, like "Next: Sun 3 Jan".
+    - **Database:** two new tables, one for habits and one for the daily ticks.
+  - Decided: a habit on set days that isn't ticked on its day just disappears from Today and comes back on its next date.
+    Nothing says it was missed. You can still open the past day and tick it there.
+  - Decided: a habit on set days can easily be postponed to the next day. Suggestion: a small "Tomorrow" button next to it
+    on Today. It moves only this one time, the schedule stays the same, and you can postpone again. Forgot to do it in time?
+    Open yesterday and move it to today from there. The spec decides how a move is saved in the database.
+  - Not in this milestone: a calendar, phone reminders per habit, and typing a number (like a step count).
+- [ ] **8. AI quick input** (M): Haiku parsing → preview → confirm, Zod validation, fallback to tap form
   - [ ] **Typed food logging**: "What did you eat?" → AI suggests food groups → chips stay editable. Add a `foods text[]` column. Same AI call as quick input.
   - Needs `ANTHROPIC_API_KEY` in `.env.local` (and later Vercel). Server-only secrets get their own `import 'server-only'` module, not `src/lib/env.ts`.
-- [ ] **8. AI tagging + weekly summary + patterns + "That's not right"** (M)
-- [ ] **9. Export, settings, polish, empty states, a11y pass** (M). Already deployed in M5.
+- [ ] **9. AI tagging + weekly summary + patterns + "That's not right"** (M)
+- [ ] **10. Export, settings, polish, empty states, a11y pass** (M). Already deployed in M5.
 
 ## Parking lot (not now)
 
@@ -170,7 +191,9 @@ Ideas that come up mid-feature land here, one line each, and stay until you pick
 - Dashboard: with only one average value, the average line is invisible (`trend-chart.tsx`).
 - Dashboard: at 320 px wide, the first two date labels almost touch.
 - Pin `react-is` to exactly the same version as React (remove the `^` in `package.json`).
-- Visual redesign of the whole app, maybe with the `frontend-design` skill. Suggested timing: after milestone 8, before the polish + a11y pass in 9.
+- Visual redesign of the whole app, maybe with the `frontend-design` skill. Suggested timing: after milestone 9, before the polish + a11y pass in 10.
+- Habits: a calendar overview of what's due when. Not needed for now, "next due" covers the remembering.
+- Habits: a phone reminder on the day a habit is due.
 - Offline check-ins: answers saved without a connection are only sent when you open that same day again, although the app says "It'll sync when you're back online". Send leftover drafts from other days when the app opens.
-- After "Hide" on a message, keyboard and screen reader users lose their place on the page. Fits the a11y pass in 9.
+- After "Hide" on a message, keyboard and screen reader users lose their place on the page. Fits the a11y pass in 10.
 - Turn off `logging.serverFunctions` in `next.config.ts`: while developing, Next.js prints everything you save, notes included, in your own terminal.
