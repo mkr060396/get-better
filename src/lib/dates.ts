@@ -87,6 +87,22 @@ export function addDays(date: DateString, days: number): DateString {
   return d.toISOString().slice(0, 10)
 }
 
+/** Whole days from one date to another: '2026-12-20' to '2026-12-23' = 3. */
+export function daysBetween(from: DateString, to: DateString): number {
+  // Both are midnight in UTC, where every day is exactly 24 hours. In local time a
+  // day can be 23 or 25 hours (when the clocks change), and this would go wrong.
+  const ms = Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)
+  return ms / (24 * 60 * 60 * 1000)
+}
+
+/** The Monday of the week that `date` is in. */
+export function startOfWeek(date: DateString): DateString {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay() // 0 = Sunday, 1 = Monday, …
+  // JavaScript starts the week on Sunday, we start on Monday. (weekday + 6) % 7 turns
+  // that into "days since Monday": Monday 0, Tuesday 1, … Sunday 6.
+  return addDays(date, -((weekday + 6) % 7))
+}
+
 /** Friendly label, e.g. 'Wednesday 17 December'. */
 export function formatDayLabel(date: DateString): string {
   // timeZone: 'UTC' because the string IS the day; we don't want conversion.
@@ -105,6 +121,16 @@ export function formatShortDate(date: DateString): string {
     month: 'short',
     timeZone: 'UTC', // same reason as in formatDayLabel
   }).format(new Date(`${date}T00:00:00Z`))
+}
+
+/** Short label with the weekday, e.g. 'Sun 3 Jan'. */
+export function formatShortDayLabel(date: DateString): string {
+  // Two formatters put together, because some browsers add a comma ("Sun, 3 Jan")
+  // when one formatter does both.
+  const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' }).format(
+    new Date(`${date}T00:00:00Z`),
+  )
+  return `${weekday} ${formatShortDate(date)}`
 }
 
 /** URL for a day: today is always "/", past days are "/day/YYYY-MM-DD". */

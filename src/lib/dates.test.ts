@@ -10,7 +10,18 @@
 // UTC+1 in winter and UTC+2 in summer.
 // -----------------------------------------------------------------------------
 import { describe, expect, it } from 'vitest'
-import { addDays, dayHref, formatShortDate, getLogicalToday, isDateString, relativeDayLabel, shouldReloadForNewDay } from '@/lib/dates'
+import {
+  addDays,
+  dayHref,
+  daysBetween,
+  formatShortDate,
+  formatShortDayLabel,
+  getLogicalToday,
+  isDateString,
+  relativeDayLabel,
+  shouldReloadForNewDay,
+  startOfWeek,
+} from '@/lib/dates'
 
 const CPH = 'Europe/Copenhagen'
 
@@ -63,6 +74,30 @@ describe('addDays', () => {
   })
 })
 
+describe('daysBetween', () => {
+  it.each([
+    ['the same day', '2026-12-23', '2026-12-23', 0],
+    ['across New Year', '2026-12-30', '2027-01-02', 3],
+    ['backwards', '2026-12-23', '2026-12-20', -3],
+    // These days have 23 and 25 hours in Copenhagen, but must still count as one.
+    ['when the clocks go forward', '2026-03-28', '2026-03-30', 2],
+    ['when the clocks go back', '2026-10-24', '2026-10-26', 2],
+  ])('%s', (_name, from, to, expected) => {
+    expect(daysBetween(from, to)).toBe(expected)
+  })
+})
+
+describe('startOfWeek (Monday)', () => {
+  it.each([
+    ['a Monday is its own start', '2026-12-21', '2026-12-21'],
+    ['a Wednesday', '2026-12-23', '2026-12-21'],
+    ['a Sunday belongs to the week before it', '2026-12-27', '2026-12-21'],
+    ['across New Year', '2027-01-01', '2026-12-28'],
+  ])('%s', (_name, date, expected) => {
+    expect(startOfWeek(date)).toBe(expected)
+  })
+})
+
 describe('isDateString', () => {
   it('accepts a real date', () => {
     expect(isDateString('2026-12-17')).toBe(true)
@@ -83,6 +118,10 @@ describe('links and labels', () => {
 
   it('has a short label for chart axes', () => {
     expect(formatShortDate('2026-12-05')).toBe('5 Dec')
+  })
+
+  it('has a short label with the weekday, without a comma', () => {
+    expect(formatShortDayLabel('2027-01-03')).toBe('Sun 3 Jan')
   })
 
   it('says Today and Yesterday, then falls back to the date', () => {

@@ -4,38 +4,41 @@ This file tracks **where we are** between sessions. The full spec is in [`docs/B
 
 ---
 
-## 👉 Start here (handover, last updated 23 Dec 2026)
+## 👉 Start here (handover, last updated 30 Dec 2026)
 
 ### Where we are
-- ✅ Milestones **1–6 done** (foundation, check-in, meds, dashboard, PWA + push, gentle messages).
-- The app is live on Vercel, installed on your phone, and sends a reminder at 21:00 if you haven't checked in.
-- Today can now show one gentle message, or a support card when your mood has been very low for a while.
-- Milestone 6 is on the branch `feat/gentle-messages`. It needs to be merged into `main`.
-- ⏭️ **Next: Milestone 7, Habit tracker.** (New. AI quick input is now 8.)
+- ✅ Milestones **1–7 done** (foundation, check-in, meds, dashboard, PWA + push, gentle messages, habit tracker).
+- The habit tracker is on the branch `feat/habit-tracker`. It goes live when its pull request is merged into
+  `main` and deployed.
+- The new database tables are already in the real database, so there's nothing to push.
+- **Next up: milestone 8, AI quick input.**
 
 ### What to do next
-1. **You:** do tests 1–3 at the bottom of milestone 6's [`verify.md`](docs/features/06-gentle-messages/verify.md),
-   if you haven't yet. Then merge `feat/gentle-messages` into `main`, and check in Vercel that the newest
-   deployment from `main` is the one in production.
-2. **You:** once it's in production, do phone tests 4 and 5 in the same list.
-3. **You:** open the project folder in Claude Code and type:
-   > /spec 7
+1. **You:** merge the habit tracker's pull request on GitHub, if you haven't yet.
+2. **You:** once it's deployed, do phone tests 3 and 4 in milestone 7's
+   [`verify.md`](docs/features/07-habit-tracker/verify.md).
+3. **You:** some tests for milestones [5](docs/features/05-pwa-push/verify.md) and
+   [6](docs/features/06-gentle-messages/verify.md) aren't ticked. Do them, or tick them if you already did.
+4. **You:** start the next milestone in Claude Code with:
+   > /spec 8
 
 ### Good to know for the next session
 - The app is public now, but only you can log in. It uses the same real database as your computer.
-- Small leftovers from milestones 5 and 6 are in their `verify.md` ("Nice to have"). Bigger ones are in the
+- Small leftovers from milestones 5, 6 and 7 are in their `verify.md` ("Nice to have" or "Left as they are"). Bigger ones are in the
   Parking lot.
-- Milestone 7 (habits) can copy a lot from meds: `medications` + `dose_logs`, and the "Meds today" card.
+- Bugs with old text in a form can be hidden by `npm run dev`. Test those in a production build
+  (`npm run build`, then `npx next start`).
 - Milestone 8 is the first one with AI. It needs an `ANTHROPIC_API_KEY`, and it's a good one for `learn` mode.
 - The habit tracker was added on 23 Dec 2026, so later milestones moved down one. The specs for 4–6 still use
   the old numbers (AI was 7 and 8, polish was 9).
 - Never log a fake low mood to look at the support card: it would start the real 7-day cooldown.
 - The dashboard hasn't been tried with a real screen reader yet.
+- What you see when habits can't be loaded was only checked by reading the code, not with a real failure.
 
 ### The workflow (one milestone at a time)
 | Step | Command | What happens |
 |---|---|---|
-| 1 | `/spec 7` | Claude writes a short spec. You approve it once. |
+| 1 | `/spec 8` | Claude writes a short spec. You approve it once. |
 | 2 | `/implement` or `/implement learn` | Claude builds it, or you write the key parts with guidance. |
 | 3 | `/verify` | All checks + an independent review + a short manual test list. |
 | 4 | `/finish` | Updates this file, drafts commit + PR. You approve git. |
@@ -52,9 +55,9 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | Regenerate DB types | `npm run db:types` |
 | What's applied in Supabase? | `npx supabase migration list --remote` |
 
-### Milestone 6 documents (done)
-- What we agreed to build, and why: [`spec.md`](docs/features/06-gentle-messages/spec.md)
-- What was checked, fixed and left open: [`verify.md`](docs/features/06-gentle-messages/verify.md)
+### Milestone 7 documents (done)
+- What we agreed to build, and why: [`spec.md`](docs/features/07-habit-tracker/spec.md)
+- What was checked, fixed and left open: [`verify.md`](docs/features/07-habit-tracker/verify.md)
 
 ---
 
@@ -68,6 +71,7 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | Check-in (Today + past days) | `src/components/check-in/` (`day-view.tsx` loads data, `check-in-form.tsx`, `use-autosave.ts`, `new-day-guard.tsx` reloads an old page, …) · actions `src/app/(app)/day/actions.ts` |
 | Meds | `src/lib/meds.ts` (constants, helpers) · `src/lib/meds-data.ts` (queries) · `src/components/meds/` · actions `src/app/(app)/meds/actions.ts` · pages `src/app/(app)/meds/` |
 | Dashboard | `src/lib/dashboard.ts` (the maths) · `dashboard-text.ts` (sentences) · `dashboard-data.ts` (query) · `src/components/dashboard/` (cards + charts) · page `src/app/(app)/dashboard/` |
+| Habits | `src/lib/habits.ts` (schedule rules + texts) · `habits-data.ts` (queries) · `src/components/habits/` (form, card on Today, `fresh-on-return.tsx`) · `src/components/dashboard/habits-card.tsx` · actions `src/app/(app)/habits/actions.ts` · pages `src/app/(app)/habits/` |
 | Gentle messages: which one | `src/lib/messages.ts` (rules, texts, limits, cooldowns) · `messages-data.ts` (query) · actions `src/app/(app)/messages-actions.ts` ("shown" and "hide") |
 | Gentle messages: where on the page | `src/lib/message-slots.ts` (top, under "Done", or nowhere) · `src/components/messages/` |
 | Support links (Livslinien, 112) | `src/components/support-links.tsx`, used in Settings and on the support card |
@@ -76,10 +80,10 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | Reminder: sending at 21:00 | `vercel.json` (the schedule) → `src/app/api/cron/reminder/route.ts` → `src/lib/reminder.ts` (the rule) → `push-send.ts` |
 | Env variables | `src/lib/env.ts` (public) · `env-server.ts` (secrets, server only) |
 | Mood/energy/sleep scales | `src/lib/scales.ts` (emoji + labels, shared by check-in and dashboard) |
-| Validation (Zod) | `src/lib/validation/day.ts`, `meds.ts`, `messages.ts`, `push.ts` |
+| Validation (Zod) | `src/lib/validation/day.ts`, `habits.ts`, `meds.ts`, `messages.ts`, `push.ts` |
 | Styles | `src/app/globals.css` (colour tokens, `.field` `.btn-primary` `.btn-secondary` `.card` `.chip`) |
-| Database | `supabase/migrations/` (4 migrations, all pushed) |
-| Tests | `*.test.ts` next to the code (`src/lib/`: dates, dashboard, dashboard-text, format, message-slots, messages, push, reminder, scales, service-worker, validation/messages, validation/push) · `vitest.config.ts` |
+| Database | `supabase/migrations/` (5 migrations, all pushed) |
+| Tests | `*.test.ts` next to the code (`src/lib/`: dates, dashboard, dashboard-text, format, habits, message-slots, messages, push, reminder, scales, service-worker, validation/habits, validation/messages, validation/push) · `vitest.config.ts` |
 | AI harness | `.claude/`: `skills/`, `agents/`, `hooks/check-on-stop.mjs`, `settings.json`, `harness.json` (branch + check commands; run `/add-harness` to update) |
 
 ## Gotchas (things that bit us)
@@ -99,7 +103,10 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 - **A phone keeps the app in memory for days.** A page can still show yesterday's form. `NewDayGuard` reloads it, so wrap every new page where you fill in something for "today".
 - **A new public address needs two things:** the proxy must let it through (`PUBLIC_PATHS`, or the matcher in `src/proxy.ts`), and it needs its own protection. A redirect to the login quietly breaks `sw.js` and scheduled jobs.
 - **Supabase filters become part of the web address,** and addresses end up in logs. Never filter on something that says anything about your health, like a message's key. Filter on dates or ids, and pick the rest in code. Data you save is not part of the address.
-- **Next.js keeps a page in memory when you go to another tab in the app.** Its `useState` values are still old when you come back. A `useLayoutEffect` cleanup runs when the page is hidden, so that's the place to reset something (see `today-messages.tsx`).
+- **Next.js keeps a page in memory when you go to another tab in the app.** Its `useState` values are still old when you come back. A `useLayoutEffect` cleanup runs when the page is hidden, so that's the place to reset something (see `today-messages.tsx`). For a whole form, wrap it in `FreshOnReturn`.
+- **An edit form can show old values after saving,** because the new ones arrive a moment later. Give the form a `key` made of the saved values, so it starts over (see `habits/[id]/edit/page.tsx`). It only shows in a production build.
+- **`redirect()` works by throwing an error.** If you wrap a Server Action that redirects in `try/catch`, call `unstable_rethrow(error)` first in the `catch` (see `habit-manage.tsx`).
+- **Supabase returns at most 1000 rows, without any error.** For "the newest logs of each habit", put the limit on the embedded table, so it counts per habit (see `habits-data.ts`).
 - **"Exists on the page" is not "seen".** A card far below the screen has already run its effects. Use an `IntersectionObserver` when it matters (see `message-card.tsx`).
 - **Vercel only runs schedules on the production deployment.** After changing an env variable, redeploy: running versions keep the old value.
 - **The repo is public.** No personal health details, medicine names or keys in code, docs or commit messages.
@@ -142,6 +149,10 @@ Each milestone gets a folder in `docs/features/` with its spec and verify report
 | Meds message | **Only about ticking,** never about taking | No tick doesn't mean not taken, and the app never gives advice about doses. |
 | Cards and tapping | **A card never appears or moves things while you tap** | Everything autosaves, so a jump could save a wrong answer. |
 | Habit tracker | **In v1, before the AI milestones** | Quick input and the weekly summary can then be built with habits in mind. |
+| Habit on set days | **First date + every N weeks** | The weekday follows from the date, so the two can never disagree. |
+| Moving a habit to the next day | **A `moved` status on that day's log** | No third table, and the schedule itself doesn't change. |
+| Habit not ticked | **It's gone the next day, and nothing says so** | No guilt. "Next: Sun 3 Jan" on the Habits page covers the remembering. |
+| Habit ticks and check-ins | **A tick doesn't count as a check-in** | Same as meds: not for "Logged X of 30 days", nor for the 21:00 reminder. |
 | AI cost | Haiku 5.5 for parsing/tagging, Sonnet 5.5 for weekly summary | Estimated under ~25 kr/year. Set a spend limit in the Claude Console. |
 
 ## Milestones
@@ -159,24 +170,8 @@ Sizes: **S** = up to a day · **M** = 2–3 days · **L** = longer, so split it.
 - [x] **4. Dashboard** (M): week overview, mood + 7-day average, sleep/energy/exercise, food variety, "Logged X of last 30 days"
 - [x] **5. PWA + push** (M): manifest, service worker, install card, reminder switch + test button, reminder at 21:00, first deploy to Vercel
 - [x] **6. Rule-based messages + low-mood safety net** (S): five gentle messages and a support card, with cooldowns
-- [ ] **7. Habit tracker** (M) ← **next**: create your own habits, tick them on Today, see them on the Dashboard
-  - Starting point for `/spec 7` (suggestions, not final):
-    - **Setup:** name, optional emoji, and how often. Pause keeps the history.
-    - **How often**, one of three: every day · X times a week, any day · on set days, like "every second Sunday"
-      (weekday + every 1, 2, 3… weeks + a start date).
-    - **Today:** a "Habits" card under Meds with chips to tick. "X times a week" shows a count, like "1 of 3 this week".
-      Habits on set days show up on the days they're due.
-    - **Dashboard:** one card, one line per habit, like "4 of the last 7 days", or "Last done 20 Dec" for rarer ones. No streaks, nothing shown as "missed".
-    - **Manage:** its own page, opened from the Today card and from Settings. No fifth tab.
-      It says when a habit is next due, like "Next: Sun 3 Jan".
-    - **Database:** two new tables, one for habits and one for the daily ticks.
-  - Decided: a habit on set days that isn't ticked on its day just disappears from Today and comes back on its next date.
-    Nothing says it was missed. You can still open the past day and tick it there.
-  - Decided: a habit on set days can easily be postponed to the next day. Suggestion: a small "Tomorrow" button next to it
-    on Today. It moves only this one time, the schedule stays the same, and you can postpone again. Forgot to do it in time?
-    Open yesterday and move it to today from there. The spec decides how a move is saved in the database.
-  - Not in this milestone: a calendar, phone reminders per habit, and typing a number (like a step count).
-- [ ] **8. AI quick input** (M): Haiku parsing → preview → confirm, Zod validation, fallback to tap form
+- [x] **7. Habit tracker** (M): your own habits with three kinds of schedules, tick them on Today, move one to the next day, one line each on the Dashboard, and a Habits tab
+- [ ] **8. AI quick input** (M) ← **next**: Haiku parsing → preview → confirm, Zod validation, fallback to tap form
   - [ ] **Typed food logging**: "What did you eat?" → AI suggests food groups → chips stay editable. Add a `foods text[]` column. Same AI call as quick input.
   - Needs `ANTHROPIC_API_KEY` in `.env.local` (and later Vercel). Server-only secrets get their own `import 'server-only'` module, not `src/lib/env.ts`.
 - [ ] **9. AI tagging + weekly summary + patterns + "That's not right"** (M)
@@ -194,6 +189,7 @@ Ideas that come up mid-feature land here, one line each, and stay until you pick
 - Visual redesign of the whole app, maybe with the `frontend-design` skill. Suggested timing: after milestone 9, before the polish + a11y pass in 10.
 - Habits: a calendar overview of what's due when. Not needed for now, "next due" covers the remembering.
 - Habits: a phone reminder on the day a habit is due.
+- Meds form: it's still filled in the next time you open "Add", and saving without a connection shows an error page. Same fix as in the habit form (`fresh-on-return.tsx`, a `key` with the saved values on the edit page, and the try/catch).
 - Offline check-ins: answers saved without a connection are only sent when you open that same day again, although the app says "It'll sync when you're back online". Send leftover drafts from other days when the app opens.
 - After "Hide" on a message, keyboard and screen reader users lose their place on the page. Fits the a11y pass in 10.
 - Turn off `logging.serverFunctions` in `next.config.ts`: while developing, Next.js prints everything you save, notes included, in your own terminal.

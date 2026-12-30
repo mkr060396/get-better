@@ -14,9 +14,11 @@ import { getTimezone } from '@/lib/settings'
 import { formatDayLabel, getLogicalToday, isDateString, relativeDayLabel } from '@/lib/dates'
 import { getMedications } from '@/lib/meds-data'
 import { isScheduledOn } from '@/lib/meds'
+import { getHabitsForDay } from '@/lib/habits-data'
 import { pickMessage } from '@/lib/messages'
 import { getMessageData } from '@/lib/messages-data'
 import { MessageAtTop, TodayMessages } from '@/components/messages/today-messages'
+import { HabitsTodayCard } from '@/components/habits/habits-today-card'
 import { MedsTodayCard } from '@/components/meds/meds-today-card'
 import { CheckInForm, EMPTY_DAY, type DayValues } from './check-in-form'
 import { DayNav } from './day-nav'
@@ -38,7 +40,7 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
   const isToday = date === today
 
   // Run all queries at the same time instead of one after the other.
-  const [entryResult, exerciseResult, allMeds, doseResult, messageData] = await Promise.all([
+  const [entryResult, exerciseResult, allMeds, doseResult, dayHabits, messageData] = await Promise.all([
     supabase
       .from('day_entries')
       .select(
@@ -53,6 +55,7 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
       .order('created_at'),
     getMedications(supabase),
     supabase.from('dose_logs').select('medication_id, slot, taken, dose').eq('date', date),
+    getHabitsForDay(supabase, date),
     // Gentle messages are only for Today, not for past days.
     isToday ? getMessageData(supabase, today, timeZone) : null,
   ])
@@ -96,8 +99,8 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
       {/* Why the keys here contain the date: a different day = a fresh component
           with fresh state. Without it, React would reuse the old state when you
           switch days. That includes the moment a new day starts while Today is open.
-          The prefix ("meds-", "form-") matters too: these two are siblings, and
-          siblings must never share the same key. */}
+          The prefix ("meds-", "habits-", "form-") matters too: these three are
+          siblings, and siblings must never share the same key. */}
       <TodayMessages key={`messages-${date}`} message={message} loadedAt={messageData?.loadedAt ?? 0}>
         <MessageAtTop />
 
@@ -111,6 +114,17 @@ export async function DayView({ date: requestedDate }: { date?: string }) {
             initialTaken={initialTaken}
             loggedDoses={loggedDoses}
           />
+        )}
+
+        {/* Same here: no habits for this day, no card. null = they couldn't be loaded. */}
+        {dayHabits === null ? (
+          <p className="card mb-4 text-sm text-muted">
+            Couldn&apos;t load your habits just now. The rest works as usual.
+          </p>
+        ) : (
+          dayHabits.length > 0 && (
+            <HabitsTodayCard key={`habits-${date}`} date={date} today={today} items={dayHabits} />
+          )
         )}
 
         <CheckInForm key={`form-${date}`} date={date} isToday={isToday} initial={initial}>
