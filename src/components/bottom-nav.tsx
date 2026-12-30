@@ -1,6 +1,6 @@
 'use client'
 // -----------------------------------------------------------------------------
-// Bottom tab bar: Today · Dashboard · Meds · Settings
+// Bottom tab bar: Today · Dashboard · Meds · Habits · Settings
 // -----------------------------------------------------------------------------
 // Client Component because it needs usePathname() (the current URL, which only
 // the router in the browser knows) to highlight the active tab.
@@ -18,7 +18,7 @@ import type { ReactNode } from 'react'
 type Tab = { href: string; label: string; icon: ReactNode }
 
 // Simple inline SVG icons (stroke = currentColor, so they follow the text colour).
-// Inline SVG instead of an icon library: 4 icons don't justify a dependency.
+// Inline SVG instead of an icon library: 5 icons don't justify a dependency.
 const iconProps = {
   width: 24,
   height: 24,
@@ -66,6 +66,17 @@ const TABS: Tab[] = [
     ),
   },
   {
+    href: '/habits',
+    label: 'Habits',
+    // circle with a check mark
+    icon: (
+      <svg {...iconProps}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8.5 12 2.5 2.5 4.5-5" />
+      </svg>
+    ),
+  },
+  {
     href: '/settings',
     label: 'Settings',
     // sliders
@@ -100,7 +111,7 @@ export function NavBar({ pathname }: { pathname: string | null }) {
       // class-like text here; it would generate a broken CSS rule.)
       className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
         {TABS.map((tab) => {
           // '/' must match exactly (every path starts with '/'), plus past
           // days (/day/...), which are the same check-in screen. Other tabs
